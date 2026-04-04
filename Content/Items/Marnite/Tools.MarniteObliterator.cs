@@ -220,7 +220,7 @@
 
             //Prim
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
 
             if (TrailDrawer is null)
                 TrailDrawer = new PrimitiveTrail(30, WidthFunction, ColorFunction);

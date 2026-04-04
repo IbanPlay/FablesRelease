@@ -48,7 +48,11 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             NPC.frame = new Rectangle(0, 0, NPC.width, NPC.height);
 
             if (BrainIndex > 0)
+            {
                 NPC.realLife = BrainIndex;
+                if (Main.npc[BrainIndex].realLife != -1)
+                    NPC.realLife = Main.npc[BrainIndex].realLife;
+            }
 
             bool shouldDespawn = true;
             for (int i = 0; i < Main.maxNPCs; i++)
@@ -140,6 +144,8 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
         public override bool? CanBeHitByProjectile(Projectile projectile) => Main.npc[BrainIndex].VanillaCanBeHitByProjectile(projectile);
         public override bool? CanBeHitByItem(Player player, Item item) => Main.npc[BrainIndex].VanillaCanBeHitByPlayer(player);
+
+        public override bool PreHoverInteract(bool mouseIntersects) => (Main.npc[BrainIndex].ModNPC as DesertScourge).PreHoverInteract(mouseIntersects);
 
         public bool CustomDeathMessage(Player player, ref PlayerDeathReason customDeath)
         {

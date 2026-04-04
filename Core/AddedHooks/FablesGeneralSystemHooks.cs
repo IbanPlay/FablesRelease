@@ -1,13 +1,17 @@
 ﻿using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
+using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Terraria.DataStructures;
+using Terraria.GameContent.Achievements;
 using Terraria.GameContent.Drawing;
 using Terraria.GameContent.Generation;
-using Terraria.Utilities;
-using Terraria.GameContent.Achievements;
-using static CalamityFables.Helpers.FablesUtils;
+using Terraria.GameContent.UI.BigProgressBar;
 using Terraria.ModLoader.IO;
-using Terraria.DataStructures;
-using System.IO;
+using Terraria.Utilities;
+using static CalamityFables.Helpers.FablesUtils;
 
 namespace CalamityFables.Core
 {
@@ -27,8 +31,16 @@ namespace CalamityFables.Core
             On_Main.UpdateTime_StartDay += DayStartReset;
             On_Main.UpdateTime_StartNight += NightStartReset;
             On_TileObject.DrawPreview += PreDrawTilePreview;
+
+            MethodInfo info = typeof(TileLoader).GetMethod("IsModMusicBox", BindingFlags.Static | BindingFlags.Public);
+            CustomMusicBoxConditionHook = new Hook(info, HookCheckCustomMusicBoxes, true);
         }
 
+        public override void Unload()
+        {
+            CustomMusicBoxConditionHook?.Undo();
+            CustomMusicBoxConditionHook = null;
+        }
 
         public delegate void ModifyTilePreviewDrawDelegate(TileObjectPreviewData preview, ref Vector2 position);
         public static event ModifyTilePreviewDrawDelegate ModifyTilePreviewDrawEvent;
@@ -227,16 +239,34 @@ namespace CalamityFables.Core
         /// Event called when a music box tile is toggled. Return true to prevent vanilla code from being ran <br/>
         /// Use <see cref="FablesUtils.MultiWayMusicBoxSwitch"/> for music boxes with more than one activated state
         /// </summary>
-        public static event ModifyMusicBoxSwitchDelegate SwitchMusicBox;
+        public static EventSet<ModifyMusicBoxSwitchDelegate> SwitchMusicBox = new EventSet<ModifyMusicBoxSwitchDelegate>();
         private void ModifyMusicBoxSwitch(On_WorldGen.orig_SwitchMB orig, int i, int j)
         {
-            foreach (ModifyMusicBoxSwitchDelegate del in SwitchMusicBox.GetInvocationList())
-            {
-                if (del(i, j))
-                    return;
-            }
+            ModifyMusicBoxSwitchDelegate del = SwitchMusicBox.GetInvocation(Main.tile[i, j].TileType);
+            if (del != null && del(i, j))
+                return;
             orig(i, j);
         }
+
+        internal delegate bool orig_IsAModdedMusicBox(Tile tile);
+        private static Hook CustomMusicBoxConditionHook = null;
+        private static bool HookCheckCustomMusicBoxes(orig_IsAModdedMusicBox orig, Tile tile)
+        {
+            if (FablesSets.CustomMusicBox[tile.TileType])
+                return true;
+            return orig(tile);
+        }
+
+        public static void PreventMusicBoxAutoPlayMusic(int musicBoxType)
+        {
+            var dict = TileToMusic(default);
+            if (dict.ContainsKey(musicBoxType))
+                dict.Remove(musicBoxType);
+            FablesSets.CustomMusicBox[musicBoxType] = true;
+        }
+
+        [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = "tileToMusic")]
+        private extern static ref Dictionary<int, Dictionary<int, int>> TileToMusic(MusicLoader musicLoader);
 
         #region Worldgen hooks
         public delegate bool IsLocationInvalidDelegate(int x, int y);

@@ -20,14 +20,18 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     !Main.player[NPC.target].active ||
                     distanceDespawnTimer <= 0)
                 {
-                    AIState = ActionState.Despawning;
+                    if (FightingScarabeus)
+                        NPC.target = scarabFightManager.NPC.target;
+                    else
+                        AIState = ActionState.Despawning;
+
                     NPC.netUpdate = true;
                 }
 
                 if (!target.ZoneDesert)
                     GetClosestDesertPlayer(16 * 160);
 
-                if (biomeDespawnTimer <= 0)
+                if (biomeDespawnTimer <= 0 && !FightingScarabeus)
                 {
                     AIState = ActionState.Despawning;
                     NPC.netUpdate = true;
@@ -35,7 +39,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
                 IdleBehavior(insideTiles, onlyInsideTopSurfaces);
                 AttackTimer--;
-                if (AttackTimer <= 0)
+                if (AttackTimer <= 0 && !FightingScarabeus)
                     swapToNextAttack = true;
             }
 
@@ -65,6 +69,19 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
             if (AIState == ActionState.ChungryLunge)
                 swapToNextAttack = ChungryLungeAttack(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
+
+            //Duo Fight Stuff
+            if (AIState == ActionState.CutsceneDuoFightStart)
+                swapToNextAttack = DuoFightSpawnAnimation(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
+
+            if (AIState == ActionState.DuoFightFlungUp)
+                swapToNextAttack = DuoFightFlungUp(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
+
+            if (AIState == ActionState.DuoFightReachingForScarab)
+                swapToNextAttack = DuoFightReachUpToScarab(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
+
+            if (AIState == ActionState.DuoFightArcingSlam)
+                swapToNextAttack = DuoFightArcSlam(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
 
             return swapToNextAttack;
         }
@@ -445,9 +462,9 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         public float LeviathanLunge_ChargeRadiusExtra {
             get {
                 if (movementTarget.X < 0)
-                    return 35;
+                    return !FightingScarabeus ? 35 : 60;
                 else
-                    return 120;
+                    return !FightingScarabeus ? 120 : 160;
             }
         }
         public float LeviathanLunge_BelowPlayerDistance => 1200f;
@@ -532,6 +549,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 rotationAmount = 0.03f;
                 ForceRotation = true;
 
+                float maxAttackTimer = 1;
+                bool doTelegraph = true;
+                bool freezeAnticipation = FightingScarabeus && scarabFightManager.ScourgeBlockedFromLunging(out doTelegraph, out maxAttackTimer);
+
                 float rotAxisSnapTimeX = 0.95f; //time during which the rotation axis can snap to theideal target
                 float rotAxisSnapTimeY = 0.5f;
 
@@ -545,30 +566,38 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 else
                     rotationAxis.X = MathHelper.Lerp(rotationAxis.X, LeviathanLunge_IdealRotationAxis.X, 1 - ((AttackTimer - rotAxisSnapTimeX) / (1 - rotAxisSnapTimeX)));
 
-
-
                 NPC.rotation = NPC.rotation.AngleTowards(NPC.AngleTo(rotationAxis + movementTarget.RotatedBy((MathHelper.PiOver4 * 0.3f) * -movementTarget.X.NonZeroSign()) * (LeviathanLunge_BelowPlayerDistance + LeviathanLunge_ChargeRadiusExtra)), 0.06f);
-
-                float telegraphTime = 0.9f - DifficultyScale * 0.16f;
-                if (movementTarget.X >= 0)
-                    telegraphTime -= 0.4f;
-                telegraphTime = Math.Max(telegraphTime, 0.3f);
-
-                telegraphTime = Math.Max(0.2f, telegraphTime);
-                AttackTimer += 1 / (60f * telegraphTime);
                 NPC.Center = rotationAxis + movementTarget.RotatedBy(MathHelper.PiOver4 * 0.2f * -movementTarget.X.NonZeroSign()) * (LeviathanLunge_BelowPlayerDistance + LeviathanLunge_ChargeRadiusExtra);
 
-                CameraManager.Shake = Math.Max(CameraManager.Shake, AttackTimer * 9f);
-                if (NPC.soundDelay > 26 - 20 * AttackTimer)
-                    NPC.soundDelay = (int)(26 - 20 * AttackTimer);
+                if (!freezeAnticipation || doTelegraph)
+                {
+                    float telegraphTime = 0.9f - DifficultyScale * 0.16f;
+                    if (movementTarget.X >= 0)
+                        telegraphTime -= FightingScarabeus ? 0.15f : 0.4f;
+                    else if (FightingScarabeus)
+                        telegraphTime -= 0.4f;
 
-                float dustRotation = movementTarget.X < 0 ? 0.7f : 0.3f; //Less random rotation when doing the high lunge
-                float dustBias = movementTarget.X < 0 ? -0.2f : 0f;
-                float dustSpeed = 16f * (float)Math.Pow(AttackTimer, 2f);
-                if (movementTarget.X >= 0)
-                    dustSpeed += 20f;
 
-                TelegraphSandCirleTrajectory(rotationAxis, LeviathanLunge_BelowPlayerDistance + LeviathanLunge_ChargeRadiusExtra, 150f, dustSpeed, 0.1f * AttackTimer, 100, dustBias, dustRandomRotation: dustRotation);
+                    telegraphTime = Math.Max(telegraphTime, 0.3f);
+                    AttackTimer += 1 / (60f * telegraphTime);
+
+                    CameraManager.Shake = Math.Max(CameraManager.Shake, AttackTimer * 9f);
+                    if (NPC.soundDelay > 26 - 20 * AttackTimer)
+                        NPC.soundDelay = (int)(26 - 20 * AttackTimer);
+
+                    float dustRotation = movementTarget.X < 0 ? 0.7f : 0.3f; //Less random rotation when doing the high lunge
+                    float dustBias = movementTarget.X < 0 ? -0.2f : 0f;
+                    float dustSpeed = 16f * (float)Math.Pow(AttackTimer, 2f);
+                    if (movementTarget.X >= 0)
+                        dustSpeed += 20f;
+
+                    TelegraphSandCirleTrajectory(rotationAxis, LeviathanLunge_BelowPlayerDistance + LeviathanLunge_ChargeRadiusExtra, 150f, dustSpeed, 0.1f * AttackTimer, 100, dustBias, dustRandomRotation: dustRotation);
+                }
+                else
+                    AttackTimer = 0;
+
+                if (freezeAnticipation)
+                    AttackTimer = Math.Min(AttackTimer, maxAttackTimer);
 
                 if (AttackTimer >= 1)
                 {
@@ -580,8 +609,11 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     playedSound = false;
 
                     sideLungeRoarSlot = SoundEngine.PlaySound(SideLungeDashRoar, NPC.Center);
-
                     SideLungeTimePower = SecondPhase ? 1f : 1.3f;
+
+                    //Tell the fight manager that we started the dash, so it can coordinate with scarabeus
+                    if (FightingScarabeus)
+                        scarabFightManager.ScourgeStartLunge();
                 }
             }
 
@@ -750,10 +782,12 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
             else if (SubState == ActionState.PreyBelch_Position)
             {
+                float positionSpeed = FightingScarabeus ? 40f : 40f;
+
                 AttackTimer += 1 / (60f * 6f);
                 velocityWiggle = 0;
                 rotationAmount = 0;
-                CirclePlayer(500, 40, inGround, onlyInsidePlatforms, 0f);
+                CirclePlayer(500, positionSpeed, inGround, onlyInsidePlatforms, 0f);
 
                 mandibleJerkiness = MathHelper.Lerp(mandibleJerkiness, -0.12f, 0.2f);
                 bool startTheAttack = Vector2.Dot(-Vector2.UnitY, NPC.velocity) > 0.7f;
@@ -808,69 +842,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                         glurglurg.Stop();
 
                     gurgleSoudnSlot = ReLogic.Utilities.SlotId.Invalid;
+                    PreyBelchSpawnProjectiles(out Vector2 spitAreaCenter);
 
-
-                    int projectileCount = 7 + (int)DifficultyScale;
-                    int stormlionCount = 1 + (int)DifficultyScale;
-                    bool needsToFireMeatChunk = SecondPhase;
-
-                    //Stormlion chunks are expert only
-                    if (DifficultyScale < 2)
-                        stormlionCount = 0;
-
-                    //https://media.discordapp.net/attachments/802291445360623686/1042881965877116928/image.png
-                    float areaWidth = 1000f;
-                    Vector2 areaCenter = movementTarget + (Vector2.UnitX * 50f * (movementTarget.X - NPC.Center.X).NonZeroSign());
-
-                    int segmentDivisons = (int)Math.Ceiling(projectileCount / 2f); //x
-                    float segmentWidth = areaWidth / (float)segmentDivisons; //Segment
-                    float halfWidth = (segmentDivisons / 2f - 0.5f) / (float)segmentDivisons * areaWidth; //Lerp
-
-                    for (int i = 0; i < projectileCount; i++)
-                    {
-                        Vector2 fireTarget = areaCenter + Vector2.UnitX * MathHelper.Lerp(-halfWidth, halfWidth, i / (float)(projectileCount - 1f)) + Vector2.UnitY * Main.rand.NextFloat(-50f, 20f);
-                        fireTarget += Vector2.UnitX * Main.rand.NextFloat(-segmentWidth / 2f, segmentWidth / 2f);
-
-                        if (i == projectileCount / 2)
-                            fireTarget = movementTarget;
-
-                        Vector2 burbVel = FablesUtils.GetArcVel(NPC.Center, fireTarget, 0.2f, 130f, 300f, 20f);
-                        if (i != projectileCount / 2)
-                            burbVel = burbVel.RotatedByRandom(MathHelper.PiOver4 * 0.5f) * Main.rand.NextFloat(1f, 1.2f);
-
-                        if (Main.netMode != NetmodeID.MultiplayerClient)
-                        {
-                            if (needsToFireMeatChunk && (Main.rand.NextBool(5) || i == projectileCount - 1))
-                            {
-                                NPC meatball = NPC.NewNPCDirect(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<GroundBeef>(), NPC.whoAmI);
-                                meatball.velocity = burbVel;
-
-                                needsToFireMeatChunk = false;
-                                continue;
-                            }
-
-                            int projType = ModContent.ProjectileType<AntlionChunk>();
-                            int variant = Main.rand.Next(8);
-                            int damage = PreyBelch_AntlionChunkDamage / 2;
-
-                            if (Main.rand.NextBool(5) && stormlionCount > 0)
-                            {
-                                projType = ModContent.ProjectileType<StormlionChunk>();
-                                variant = Main.rand.Next(4);
-                                damage = PreyBelch_StormlionChunkDamage / 2;
-                                stormlionCount--;
-                            }
-
-                            Projectile proj = Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, burbVel, projType, damage, 4, Main.myPlayer, variant);
-                            proj.friendly = false;
-                            proj.hostile = true;
-                            proj.timeLeft *= 3;
-                        }
-
-                        int goreType = Main.rand.Next(1094, 1104);
-                        Gore gore = Gore.NewGoreDirect(NPC.GetSource_FromAI(), NPC.Center, burbVel * Main.rand.NextFloat(0.1f, 0.4f), goreType);
-                        gore.timeLeft = 6;
-                    }
+                    if (FightingScarabeus && scarabFightManager.CurrentState == ScourgeVsScarab.AIState.LightbulbAttractScourge)
+                        scarabFightManager.PukeScarabeusOut(spitAreaCenter);
                 }
             }
 
@@ -892,6 +867,75 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 return true;
 
             return false;
+        }
+
+        public void PreyBelchSpawnProjectiles(out Vector2 spitAreaCenter)
+        {
+            int projectileCount = 7 + (int)DifficultyScale;
+            int stormlionCount = 1 + (int)DifficultyScale;
+            bool needsToFireMeatChunk = SecondPhase && !FightingScarabeus;
+
+            //Stormlion chunks are expert only
+            if (DifficultyScale < 2)
+                stormlionCount = 0;
+
+            //https://media.discordapp.net/attachments/802291445360623686/1042881965877116928/image.png
+            float areaWidth = 1000f;
+            Vector2 areaCenter = movementTarget + (Vector2.UnitX * 50f * (movementTarget.X - NPC.Center.X).NonZeroSign());
+            spitAreaCenter = areaCenter;
+
+            int segmentDivisons = (int)Math.Ceiling(projectileCount / 2f); //x
+            float segmentWidth = areaWidth / (float)segmentDivisons; //Segment
+            float halfWidth = (segmentDivisons / 2f - 0.5f) / (float)segmentDivisons * areaWidth; //Lerp
+
+            for (int i = 0; i < projectileCount; i++)
+            {
+                Vector2 fireTarget = areaCenter + Vector2.UnitX * MathHelper.Lerp(-halfWidth, halfWidth, i / (float)(projectileCount - 1f)) + Vector2.UnitY * Main.rand.NextFloat(-50f, 20f);
+                fireTarget += Vector2.UnitX * Main.rand.NextFloat(-segmentWidth / 2f, segmentWidth / 2f);
+
+                if (i == projectileCount / 2)
+                    fireTarget = movementTarget;
+
+                Vector2 burbVel = FablesUtils.GetArcVel(NPC.Center, fireTarget, 0.2f, 130f, 300f, 20f);
+                if (i != projectileCount / 2)
+                    burbVel = burbVel.RotatedByRandom(MathHelper.PiOver4 * 0.5f) * Main.rand.NextFloat(1f, 1.2f);
+
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    if (needsToFireMeatChunk && (Main.rand.NextBool(5) || i == projectileCount - 1))
+                    {
+                        NPC meatball = NPC.NewNPCDirect(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<GroundBeef>(), NPC.whoAmI);
+                        meatball.velocity = burbVel;
+
+                        needsToFireMeatChunk = false;
+                        continue;
+                    }
+
+                    int projType = ModContent.ProjectileType<AntlionChunk>();
+                    int variant = Main.rand.Next(8);
+                    int damage = PreyBelch_AntlionChunkDamage / 2;
+
+                    if (Main.rand.NextBool(5) && stormlionCount > 0)
+                    {
+                        projType = ModContent.ProjectileType<StormlionChunk>();
+                        variant = Main.rand.Next(4);
+                        damage = PreyBelch_StormlionChunkDamage / 2;
+                        stormlionCount--;
+                    }
+
+                    Projectile proj = Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, burbVel, projType, damage, 4, Main.myPlayer, variant);
+                    proj.friendly = false;
+                    proj.hostile = true;
+                    proj.timeLeft *= 3;
+                }
+
+                if (!Main.dedServ)
+                {
+                    int goreType = Main.rand.Next(1094, 1104);
+                    Gore gore = Gore.NewGoreDirect(NPC.GetSource_FromAI(), NPC.Center, burbVel * Main.rand.NextFloat(0.1f, 0.4f), goreType);
+                    gore.timeLeft = 6;
+                }
+            }
         }
         #endregion
 
@@ -923,14 +967,23 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             if (inGround && !onlyInsidePlatforms)
                 TelegraphSand(150f, 1f, 0.08f, maxSurfaceDistance: 70, noFalloff: false);
 
+            float maxMandibleGape = FightingScarabeus ? 0.47f : 0.6f;
+
+            bool sufficientlyLowToStartAttack = true;
+            if (FightingScarabeus)
+                sufficientlyLowToStartAttack = NPC.Center.Y > scarabeus.Center.Y + 400;
+
             if (SubState == ActionState.ElectroLunge)
             {
                 electroLoopSlot = ReLogic.Utilities.SlotId.Invalid;
 
-                if (!GetRandomTarget(160f * 16))
+                if (FightingScarabeus)
+                    scarabFightManager.PositionAtRotationPoint();
+                else if (!GetRandomTarget(160f * 16))
                     return true;
+
                 SubState = ActionState.ElectroLunge_Position;
-                if (!inGround || onlyInsidePlatforms)
+                if (!inGround || onlyInsidePlatforms || !sufficientlyLowToStartAttack)
                     SubState = ActionState.ElectroLunge_TransitionIntoAttack;
 
                 SoundEngine.PlaySound(SoundID.DD2_LightningAuraZap, target.Center);
@@ -942,8 +995,17 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             if (SubState == ActionState.ElectroLunge_TransitionIntoAttack)
             {
                 BasicSimulateMovement(50f);
+
+                if (FightingScarabeus)
+                    scarabFightManager.PositionAtRotationPoint();
+
                 if ((inGround && !onlyInsidePlatforms))
-                    SubState = ActionState.ElectroLunge_Position;
+                {
+                    if (sufficientlyLowToStartAttack)
+                        SubState = ActionState.ElectroLunge_Position;
+                    else if (FightingScarabeus)
+                        NPC.velocity.X = MathHelper.Lerp(NPC.velocity.X, (NPC.Center.X - scarabeus.Center.X).NonZeroSign() * 0.8f, 0.06f); //Get away from scarab horizontally
+                }
             }
 
             //Continue movement until peeking out
@@ -951,12 +1013,23 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             {
                 velocityWiggle = 0;
                 rotationAmount = 0;
-                CirclePlayer(400, Math.Max(30, 40 - DifficultyScale * 5f), inGround, onlyInsidePlatforms, 0f);
+
+                if (FightingScarabeus && !scarabFightManager.ScourgeGrabbedScarab)
+                    DigToScarab();
+                else
+                    CirclePlayer(400, Math.Max(30, 40 - DifficultyScale * 5f), inGround, onlyInsidePlatforms, 0f);
+                
+                if (FightingScarabeus)
+                    mandibleJerkiness = maxMandibleGape;
 
                 bool startTheAttack = NPC.Center.Y < target.Center.Y + 50 || Vector2.Dot(-Vector2.UnitY, NPC.velocity) > 0.7f;
+                if (FightingScarabeus)
+                    startTheAttack &= scarabFightManager.ScourgeGrabbedScarab;
 
-                if (!inGround && NPC.Center.Y < target.Center.Y + 600 && startTheAttack)
+                if (!inGround && NPC.Center.Y < target.Center.Y + 300 && startTheAttack)
                 {
+                    if (scarabFightManager != null)
+                        scarabFightManager.GrabScarabeusIntoElectrolunge();
                     AttackTimer = 0;
                     SubState = ActionState.ElectroLunge_Peek;
                     NPC.velocity = NPC.velocity.SafeNormalize(-Vector2.UnitY) * 5f;
@@ -984,7 +1057,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 AttackTimer += 1 / (60f * telegraphTime);
 
                 //OPEN the MANDIBLES!
-                mandibleJerkiness = 0.6f * FablesUtils.SineInOutEasing(AttackTimer);
+                mandibleJerkiness = FightingScarabeus ? maxMandibleGape : maxMandibleGape * FablesUtils.SineInOutEasing(AttackTimer);
 
                 //Retarget the player (at the start fully retargets but then the retarget gets less and less accurate
                 float guaranteedRepositionPercent = Math.Min(1f, 0.8f);
@@ -1005,7 +1078,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
             else if (SubState == ActionState.ElectroLunge_Backpedal)
             {
-                mandibleJerkiness = 0.6f;
+                mandibleJerkiness = maxMandibleGape;
                 velocityWiggle = 0;
                 AttackTimer += 1 / (60f * 0.15f);
                 NPC.velocity *= 1f - AttackTimer * 0.1f;
@@ -1030,7 +1103,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 velocityWiggle = 0f;
                 AttackTimer += 1 / (60f);
 
-                mandibleJerkiness = 0.6f;
+                mandibleJerkiness = maxMandibleGape;
                 NPC.velocity.Y += 0.6f;
 
 
@@ -1074,7 +1147,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 }
 
                 bool canBlast = inGround && !onlyInsidePlatforms && NPC.Center.Y > target.Center.Y && NPC.velocity.Y >= 0;
-                if (!canBlast && NPC.velocity.Y > 0)
+
+                //Check for every player as well to check if scourge should explode directly in their face
+                //Doesn't do the check when scarabeus is in its jaws though
+                if (!canBlast && NPC.velocity.Y > 0 && !FightingScarabeus)
                 {
                     Rectangle nextHitbox = NPC.Hitbox;
                     nextHitbox.X += (int)NPC.velocity.X;
@@ -1094,7 +1170,12 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
                 if (canBlast)
                 {
-                    ExplodeElectricCharge();
+                    //Do a huge shockwave when fighting scarabeus
+                    if (FightingScarabeus)
+                        SlamElectrifiedScarabeusIntoFloor();
+                    //Otherwise, do the electric explosion
+                    else
+                        ExplodeElectricCharge();
                     NPC.velocity.Y += 13f;
                     SubState = ActionState.ElectroLunge_BurrowBack;
                     AttackTimer = 0;
@@ -1167,9 +1248,18 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     electroLoopSlot = SoundEngine.PlaySound(ElectroLoopSound, NPC.Center);
             }
 
-            if (target.Distance(NPC.Center) > 200 * 16)
-                return true;
+            //Grab scarabeus within its mandibles when fighting it
+            if (FightingScarabeus && (int)SubState > (int)ActionState.ElectroLunge_TransitionIntoAttack)
+            {
+                if ((int)SubState > (int)ActionState.ElectroLunge_Position)
+                     SpawnElectricArcsAllAcross();
 
+                if (scarabeus.WithinRange(NPC.Center + NPC.rotation.ToRotationVector2() * 50f, 30f) || scarabeus.WithinRange(NPC.Center, 3f))
+                    scarabFightManager.GrabScarabeusIntoElectrolunge();
+            }
+
+            else if (target.Distance(NPC.Center) > 200 * 16)
+                return true;
             return false;
         }
 
@@ -1241,13 +1331,11 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             //If invalid npc slot, break
             if (ExtraMemory < 0 || ExtraMemory >= Main.maxNPCs)
                 targetFound = false;
-
             else
             {
                 targetFound = true;
                 int[] chungryMeatTypes = new int[] { ModContent.NPCType<GroundBeef>(), ModContent.NPCType<ScourgeFlesh>() };
                 targetOfMyChunger = Main.npc[(int)ExtraMemory];
-
                 //if the chungry meat got killed
                 if (!targetOfMyChunger.active || !chungryMeatTypes.Contains(targetOfMyChunger.type))
                     targetFound = false;
@@ -1315,7 +1403,6 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     SubState = ActionState.ChungryLunge_Anticipation;
                 }
             }
-
 
             else if (SubState == ActionState.ChungryLunge_Anticipation)
             {
@@ -1436,18 +1523,17 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                         int poisonDamage = Math.Min(NPC.lifeMax / 12, NPC.life - 1);
                         NPC.life -= poisonDamage;
                         NPC.HitEffect(0, poisonDamage);
-
-                        NPC.AddBuff(ModContent.BuffType<ScourgePoison>(), 10 * 60);
                     }
 
-                    targetOfMyChunger.life = 0;
-                    targetOfMyChunger.hide = true;
-                    targetOfMyChunger.HitEffect();
+                   NPC.AddBuff(ModContent.BuffType<ScourgePoison>(), 10 * 60);
+                   targetOfMyChunger.life = 0;
+                   targetOfMyChunger.hide = true;
+                   targetOfMyChunger.HitEffect();
 
-                    //Extra efex!
+                        //Extra efex!
                     if (targetOfMyChunger.ModNPC is GroundBeef beefStrogadnoff)
                         beefStrogadnoff.DevourEffects(NPC.velocity);
-
+                     
 
                     //If the player is outside a 90° cone above the meat, use ballistics<
                     if (Vector2.Dot(movementTarget.SafeDirectionTo(target.Center), -Vector2.UnitY) < 0.5f)

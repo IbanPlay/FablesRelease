@@ -1,4 +1,4 @@
-﻿SirNautilus: {
+SirNautilus: {
 	Name: Messire Nautilus
 	Title: '''"En garde!"'''
 }
@@ -6,6 +6,11 @@
 DesertScourge: {
 	Name: Basilic Asséché
 	Title: Famine Incarnée
+}
+
+ScourgeVsScarab: {
+	// Name: Scourge VS Scarab
+	// Title: Serpent Devouring The Sun
 }
 
 Crabulon: {

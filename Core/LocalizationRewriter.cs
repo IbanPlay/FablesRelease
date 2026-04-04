@@ -12,10 +12,12 @@ namespace CalamityFables.Core
 
         public override void PostSetupContent()
         {
+            /*
 #if DEBUG
             if (!Main.keyState.IsKeyDown(LeftControl) && false)
                 refreshInfo.Invoke(null, new object[] { CalamityFables.Instance, null, Language.ActiveCulture });
 #endif
+            */
         }
     }
 
@@ -24,6 +26,7 @@ namespace CalamityFables.Core
         public static readonly PropertyInfo valueProp = typeof(LocalizedText).GetProperty("Value", BindingFlags.Public | BindingFlags.Instance);
         public static void SetDefault(this LocalizedText text, string value)
         {
+            /*
 #if DEBUG
             if (!Main.keyState.IsKeyDown(LeftControl) && false)
             {
@@ -31,6 +34,7 @@ namespace CalamityFables.Core
                 valueProp.SetValue(text, value);
             }
 #endif
+            */
         }
 
 

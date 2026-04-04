@@ -275,7 +275,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
                 deathReason = PlayerDeathReason.ByProjectile(sourceProjectile.owner, sourceProjectile.whoAmI);
 
-                string attackerName = sourceProjectile.GetOwner()?.name ?? "???";
+                string attackerName = sourceProjectile.TryGetOwner(out var owner) ? owner.name : "???";
                 deathReason.CustomReason = NetworkText.FromKey("Mods.CalamityFables.Extras.DeathMessages.OpulentInjection." + Main.rand.Next(1, 3).ToString(), player.name, attackerName);
             }
 
@@ -572,9 +572,6 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
             // Cancel the first hit to prevent 2
             modifiers.Cancel();
-
-            // Use a packet to trigger visuals and kill the projectile, otherwise it just goes straight through players
-            new BigSyringePlayerHitPacket(Projectile).Send();
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -583,6 +580,9 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
             // Spawn particle with hitTarget
             ParticleHandler.SpawnParticle(new OpulentDartgunSyringeParticle(this, true));
+
+            // Use a packet to trigger visuals and kill the projectile, otherwise it just goes straight through players
+            new BigSyringePlayerHitPacket(Projectile).Send(runLocally: false);
         }
 
         public override bool OnTileCollide(Vector2 oldVelocity)
@@ -681,18 +681,24 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
     }
 
     [Serializable]
-    public class BigSyringePlayerHitPacket(Projectile projectile) : Module
+    public class BigSyringePlayerHitPacket : Module
     {
-        public byte WhoAmI = (byte)Main.myPlayer;
-        public byte Identity = (byte)projectile.identity;
+        public byte Owner;
+        public byte Identity;
+
+        public BigSyringePlayerHitPacket(Projectile projectile)
+        {
+            Owner = (byte)projectile.owner;
+            Identity = (byte)projectile.identity;
+        }
 
         protected override void Receive()
         {
-            if (Main.netMode == NetmodeID.Server)
-                Send(-1, WhoAmI, false);
+            if (Main.dedServ)
+                Send(-1, Sender, false);
             else
                 foreach (Projectile projectile in Main.ActiveProjectiles)
-                    if (projectile.identity == Identity && projectile.ModProjectile is OpulentDartgunBigSyringe bigSyringe)
+                    if (projectile.owner == Owner && projectile.identity == Identity && projectile.ModProjectile is OpulentDartgunBigSyringe bigSyringe)
                     {
                         // Spawn particle with hitTarget
                         ParticleHandler.SpawnParticle(new OpulentDartgunSyringeParticle(bigSyringe, true));

@@ -18,6 +18,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         public ref float AttractionTimer => ref NPC.ai[3];
         public bool Falling => NPC.velocity.Y != 0;
 
+        public static int ScarabeusType = -1;
 
         public static int BannerType;
         public static AutoloadedBanner bannerTile;
@@ -40,6 +41,9 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             };
             NPCID.Sets.NPCBestiaryDrawOffset[Type] = value;
             bannerTile.NPCType = Type;
+
+            if (CalamityFables.SpiritEnabled && CalamityFables.SpiritReforged.TryFind("Scarabeus", out ModNPC scarab))
+                ScarabeusType = scarab.Type;
         }
 
         public override void SetDefaults()
@@ -100,7 +104,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
-            if (spawnInfo.PlayerSafe || !spawnInfo.Player.ZoneDesert || spawnInfo.Player.ZoneBeach)
+              if (spawnInfo.PlayerSafe || !spawnInfo.Player.ZoneDesert || spawnInfo.Player.ZoneBeach)
                 return 0f;
 
             if (NPC.AnyNPCs(ModContent.NPCType<DesertScourge>()))
@@ -178,9 +182,21 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 return false;
             }
 
+
+            bool bossPresent = false;
+            int scourgeType = ModContent.NPCType<DesertScourge>();
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC n = Main.npc[i];
+                if (n.active && (n.type == scourgeType || n.type == ScarabeusType))
+                {
+                    bossPresent = true;
+                    break;
+                }
+            }
+                
             //If DS is already here just reset
-            bool DSPresent = NPC.AnyNPCs(ModContent.NPCType<DesertScourge>());
-            if (DSPresent)
+            if (bossPresent)
             {
                 AttractionTimer = MathHelper.Lerp(AttractionTimer, 0, 0.07f);
                 if (AttractionTimer < 0.06f)
@@ -199,7 +215,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             else if (!increaseAttraction)
             {
                 Player nearestPlayer = Main.player.Where
-                     (p => p.active && !p.dead && p.ZoneDesert && !p.ZoneUndergroundDesert &&
+                     (p => p.active && !p.dead && p.ZoneDesert && p.Center.Y <= Main.worldSurface * 16f &&
                      p.Distance(NPC.Center) < 1000 &&
                      (Collision.CanHitLine(p.Top, 1, 1, NPC.Center, 1, 1) || Collision.CanHitLine(p.Top, 1, 1, NPC.Center - Vector2.UnitY * 60f, 1, 1)))
                      .OrderBy(p => p.Distance(NPC.Center))

@@ -121,6 +121,11 @@ Mods: {
 					Despawn: A Serpente Dunar desapareçe pelas areias movediças...
 				}
 
+				ScourgeVsScarab: {
+					// SpawnInfo: Offer a [i:{0}][i:{1}][i:{2}] stormlion grub on an [i:{3}] Ancient Altar.
+					// Despawn: The rampaging beasts continue their fight without you...
+				}
+
 				Crabulon: {
 					SpawnInfo: Pode aparecer naturalmente nas Cavernas de Cogumelos quando não derrotado ainda. Chame sua atenção utilizando o [i:{0}] Cajado-gancho na grama de cogumelo.
 					Despawn: As Cavernas de Cogumelos se calam novamente...
@@ -339,6 +344,8 @@ Mods: {
 			YoblinBucketHoldout.DisplayName: Balde de Yoblins
 			CoraletiSpearHeld.DisplayName: Lança Coralina
 			CoraletiSpearShrapnel.DisplayName: Pedaço Coralino
+			// DesertScourgeDelayedLightningStrike.DisplayName: Desert Scourge Delayed Lightning Strike
+			// GunkChunk.DisplayName: Gunk Chunk
 		}
 
 		Items: {
@@ -2557,6 +2564,21 @@ Mods: {
 					Ao crescer no máximo, se fragmenta em fragmentos de corais.
 					'''
 			}
+
+			ScourgeVsScarabTrophyItem: {
+				// DisplayName: Scourge VS Scarab Trophy
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabRelicItem: {
+				// DisplayName: Scourge VS Scarab Relic
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabMusicBoxItem: {
+				// DisplayName: Music Box (Sunbolt Showdown)
+				// Tooltip: ""
+			}
 		}
 
 		NPCs: {
@@ -2589,6 +2611,7 @@ Mods: {
 			SandstormSprite.DisplayName: Areírito
 			SpelunkerScarab.DisplayName: Besouro Espeleólogo
 			BlizzardSprite.DisplayName: Nevírito
+			// ScourgeVsScarab.DisplayName: Desert Scourge & Scarabeus
 		}
 
 		Buffs: {

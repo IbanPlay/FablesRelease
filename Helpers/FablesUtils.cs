@@ -117,6 +117,28 @@ namespace CalamityFables.Helpers
             return currentAngle + MathHelper.Clamp(targetAngle - currentAngle, 0f - maxChange, maxChange);
         }
 
+
+        public static float AngleBetweenDirectional(this float startAngle, float endAngle, bool clockwise)
+        {
+            startAngle = startAngle.Modulo(MathHelper.TwoPi);
+            endAngle = endAngle.Modulo(MathHelper.TwoPi);
+
+            if (clockwise)
+            {
+                // Clockwise
+                if (startAngle < endAngle)
+                    endAngle -= MathHelper.TwoPi;
+            }
+            else
+            {
+                // Counter-clockwise
+                if (startAngle > endAngle)
+                    endAngle += MathHelper.TwoPi;
+            }
+
+            return endAngle - startAngle;
+        }
+
         /// <summary>
         /// Turns any angle to be between -pi and pi
         /// </summary>

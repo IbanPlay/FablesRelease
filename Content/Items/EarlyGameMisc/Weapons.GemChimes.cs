@@ -444,6 +444,9 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             const int cylceLength = 60;
             const int Afterimages = 4;
 
+            if (Cache is null)
+                return;
+
             for (int i = 1; i <= Afterimages; i++)
             {
                 // Finds cache index based on loop iterations

@@ -121,6 +121,11 @@ Mods: {
 					Despawn: El Asaltadunas se hace uno con la arena...
 				}
 
+				ScourgeVsScarab: {
+					// SpawnInfo: Offer a [i:{0}][i:{1}][i:{2}] stormlion grub on an [i:{3}] Ancient Altar.
+					// Despawn: The rampaging beasts continue their fight without you...
+				}
+
 				Crabulon: {
 					SpawnInfo: Puede aparecer naturalmente en las cuevas champiñón antes de ser derrotado. Atráelo con un [i:{0}] corquete en césped champiñón.
 					Despawn: Las cuevas champiñón se tranquilizan...
@@ -339,6 +344,8 @@ Mods: {
 			YoblinBucketHoldout.DisplayName: Cubeta de Yoblins
 			// CoraletiSpearHeld.DisplayName: Coraleti Spear
 			// CoraletiSpearShrapnel.DisplayName: Coraleti Shrapnel
+			// DesertScourgeDelayedLightningStrike.DisplayName: Desert Scourge Delayed Lightning Strike
+			// GunkChunk.DisplayName: Gunk Chunk
 		}
 
 		Items: {
@@ -2558,6 +2565,21 @@ Mods: {
 					At max growth, the spear will shatter into lingering coral fragments
 					''' */
 			}
+
+			ScourgeVsScarabTrophyItem: {
+				// DisplayName: Scourge VS Scarab Trophy
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabRelicItem: {
+				// DisplayName: Scourge VS Scarab Relic
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabMusicBoxItem: {
+				// DisplayName: Music Box (Sunbolt Showdown)
+				// Tooltip: ""
+			}
 		}
 
 		NPCs: {
@@ -2590,6 +2612,7 @@ Mods: {
 			SandstormSprite.DisplayName: Duendecillo Arenoso
 			SpelunkerScarab.DisplayName: Escarabajo Espeleólogo
 			BlizzardSprite.DisplayName: Duendecillo Nevoso
+			// ScourgeVsScarab.DisplayName: Desert Scourge & Scarabeus
 		}
 
 		Buffs: {

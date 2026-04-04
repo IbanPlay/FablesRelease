@@ -24,13 +24,15 @@ namespace CalamityFables.Particles
         private int arcSpawnTimer = 0;
         private int spawnedArcs = 0;
 
-        public ThunderboltPrim(Vector2 start, Vector2 end, bool faded, int arcCount = 3, int delayBetweenArcs = 4, int arcTime = 8)
+        private int spawnDelay = 0;
+
+        public ThunderboltPrim(Vector2 start, Vector2 end, bool faded, int arcCount = 3, int delayBetweenArcs = 4, int arcTime = 8, int spawnDelay = 0)
         {
             Position = start;
             endPoint = end;
             Velocity = Vector2.Zero;
             hasFade = faded;
-            Lifetime = arcTime * arcCount;
+            Lifetime = arcTime * arcCount + spawnDelay;
 
             ArcCount = arcCount;
             DelayBetweenArcs = delayBetweenArcs;
@@ -39,6 +41,12 @@ namespace CalamityFables.Particles
 
         public override void Update()
         {
+            if (spawnDelay > 0)
+            {
+                spawnDelay--;
+                return;
+            }
+
             if (arcSpawnTimer == 0)
             {
                 lightningArcs.Add(new(Position, endPoint, ArcLifetime, hasFade));
@@ -74,9 +82,6 @@ namespace CalamityFables.Particles
                 Utils.PlotTileLine(Position, endPoint, 8f, DelegateMethods.CastLightOpen);
             }
         }
-
-
-
 
         public void DrawPixelated(SpriteBatch spriteBatch)
         {

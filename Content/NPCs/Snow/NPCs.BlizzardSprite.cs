@@ -712,12 +712,12 @@ namespace CalamityFables.Content.NPCs.Snow
             if (CalamityFables.SpiritEnabled && CalamityFables.SpiritReforged.TryFind("SaltBiome", out ModBiome saltFlats))
             {
                 if (spawnInfo.Player.InModBiome(saltFlats))
-                    return 0.08f;
+                    return Main.IsItDay() ? 0.04f / 5.5f : 0f; //0.04 means approx 1 sprite a minute
+               
             }
 
             if (spawnInfo.Player.ZoneSnow)
             {
-                //Mirage sprite needs to spawn in open air
                 float baseChance = SpawnCondition.OverworldDaySlime.Chance;
                 if (!Main.IsItDay())
                     baseChance = SpawnCondition.OverworldNightMonster.Chance * 0.8f;

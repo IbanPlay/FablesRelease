@@ -35,7 +35,7 @@ namespace CalamityFables.Core
             {
                 if (CalamityFables.SpiritReforged.TryFind("SaltBlockReflective", out ModTile saltReflective))
                     saltTilesMask[saltReflective.Type] = 1;
-                if (CalamityFables.SpiritReforged.TryFind("saltBlockDull", out ModTile saltBlockDull))
+                if (CalamityFables.SpiritReforged.TryFind("SaltBlockDull", out ModTile saltBlockDull))
                     saltTilesMask[saltBlockDull.Type] = 1;
             }
         }

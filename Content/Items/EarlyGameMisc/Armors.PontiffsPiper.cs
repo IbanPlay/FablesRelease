@@ -1,49 +1,58 @@
 ﻿using CalamityFables.Content.Items.Cursed;
-using static Terraria.ModLoader.ModContent;
+using static CalamityFables.Content.Items.EarlyGameMisc.PontiffsPiper;
 
 namespace CalamityFables.Content.Items.EarlyGameMisc
 {
     [AutoloadEquip(EquipType.Head)]
     public class PontiffsPiper : ModItem
     {
+        public override string Texture => AssetDirectory.EarlyGameMisc + Name;
 
+        #region Sounds
         public static readonly SoundStyle ShootSound = new SoundStyle("CalamityFables/Sounds/PontiffsPiperShoot", 4) { MaxInstances = 0 };
         public static readonly SoundStyle TootSound = new SoundStyle("CalamityFables/Sounds/PontiffPiperSing", 5) { MaxInstances = 0 };
         public static readonly SoundStyle UnsummonSound = new SoundStyle("CalamityFables/Sounds/PontiffPiperDie");
         public static readonly SoundStyle BuffMinionSound = new SoundStyle("CalamityFables/Sounds/PontiffsPiperAuraCreate");
         public static readonly SoundStyle BuffProjectileFireSound = new SoundStyle("CalamityFables/Sounds/PontiffsPiperAuraFire");
 
-        public override string Texture => AssetDirectory.EarlyGameMisc + Name;
+        #endregion
+
+        public static int SQUID_MAX_RANGE = 600;
+        public static int NOTE_DAMAGE = 18;
+        public static int SQUID_FIRE_COOLDOWN = 30;
+        public static Point SQUID_BUFF_COOLDOWN = new(600, 180);
+        public static int SQUID_ATTACK_ANIM_LENGTH = 60;
+
+        public static int MINION_BUFF_MAX_RANGE = 800;
+        public static float MINION_BUFF_DAMAGE_MULT = 5f / 9;
+        public static Point MINION_BUFF_FIRE_COOLDOWN = new(48, 12);
+        public static int MINION_BUFF_DURATION = 360;
+
+        internal static readonly string EquipKey = "PontiffsPiper";
+        internal static readonly string VanityKey = "PontiffsPiperVanity";
+
+        internal static int BloodSquidID;
+        internal static int NoteID;
+        internal static int BuffNoteID;
+        internal static int BloodShotID;
 
         public override void Load()
         {
+            FablesPlayer.FrameEffectsEvent += FrameEffects;
             FablesNPC.ModifyNPCLootEvent += DropFromBloodMoons;
 
-            if (Main.netMode != NetmodeID.Server)
-            {
-                EquipLoader.AddEquipTexture(Mod, AssetDirectory.EarlyGameMisc + Name + "_HeadVanity", EquipType.Head, name: "PontiffsPiperVanity");
-            }
+            if (!Main.dedServ)
+                EquipLoader.AddEquipTexture(Mod, AssetDirectory.EarlyGameMisc + Name + "_HeadVanity", EquipType.Head, name: VanityKey);
         }
 
-        private void DropFromBloodMoons(NPC npc, NPCLoot npcloot)
+        public override void Unload()
         {
-            if (npc.type == NPCID.BloodZombie || npc.type == NPCID.Drippler)
-            {
-                npcloot.Add(Type, new Fraction(1, 100));
-            }
+            FablesPlayer.FrameEffectsEvent -= FrameEffects;
+            FablesNPC.ModifyNPCLootEvent -= DropFromBloodMoons;
         }
-
-        public static int NOTEDAMAGE = 18;
-        public static float MAXBUFFCOOLDOWN = 10f;
-        public static float MINBUFFCOOLDOWN = 3f;
-
-        public static float MINIONBUFFTIME = 6f;
-        public static float MINIONBUFFFIRECOOLDOWN = 0.8f;
-        public static int MINIONBUFFDAMAGE = 10;
 
         public override void SetStaticDefaults()
         {
-            Item.ResearchUnlockCount = 1;
             DisplayName.SetDefault("Pontiff's Piper");
             Tooltip.SetDefault("Summons a bagpipe squid ontop of your head\n" +
                 "The bagpipe squid can empower other minions, and will gain power as your health lowers\n" +
@@ -53,10 +62,10 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            int equipSlot = EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head);
+            int equipSlot = EquipLoader.GetEquipSlot(Mod, EquipKey, EquipType.Head);
             ArmorIDs.Head.Sets.DrawHatHair[equipSlot] = true;
 
-            equipSlot = EquipLoader.GetEquipSlot(Mod, "PontiffsPiperVanity", EquipType.Head);
+            equipSlot = EquipLoader.GetEquipSlot(Mod, VanityKey, EquipType.Head);
             ArmorIDs.Head.Sets.DrawHatHair[equipSlot] = true;
         }
 
@@ -71,56 +80,72 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
         public override void UpdateEquip(Player player)
         {
-            player.GetModPlayer<PontiffsPipePlayer>().pontiffPiped = true;
             player.maxMinions++;
-            if (!Main.gameMenu && Main.myPlayer == player.whoAmI && player.ownedProjectileCounts[ProjectileType<PontiffsPiperSquid>()] == 0)
+            player.SetPlayerFlag(EquipKey);
+            SummonSquid(player);
+        }
+
+        private void SummonSquid(Player player)
+        {
+            if (Main.gameMenu || Main.LocalPlayer != player)
+                return;
+
+            // Check projectile array instead of "ownedProjectileCounts", which only updates while unpaused
+            foreach (var projectile in Main.ActiveProjectiles)
             {
-                Projectile.NewProjectile(player.GetSource_Accessory(Item), player.Center, Vector2.Zero, ProjectileType<PontiffsPiperSquid>(), 0, 0, player.whoAmI);
+                if (projectile.type == BloodSquidID && projectile.owner == player.whoAmI)
+                    return;
             }
+
+            Projectile.NewProjectile(player.GetSource_Accessory(Item), player.Center, Vector2.Zero, BloodSquidID, NOTE_DAMAGE, 2, player.whoAmI);
         }
 
         public override bool IsVanitySet(int head, int body, int legs) => head == EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head);
 
         public override void PreUpdateVanitySet(Player player)
         {
-            player.GetModPlayer<PontiffsPipePlayer>().vanityHat = true;
-            if (!Main.gameMenu && Main.myPlayer == player.whoAmI && player.ownedProjectileCounts[ProjectileType<PontiffsPiperSquid>()] == 0)
+            player.SetPlayerFlag(VanityKey);
+            SummonSquid(player);
+        }
+
+        private void FrameEffects(Player player)
+        {
+            if (player.GetPlayerFlag(VanityKey))
+                player.head = EquipLoader.GetEquipSlot(Mod, VanityKey, EquipType.Head);
+        }
+
+        private void DropFromBloodMoons(NPC npc, NPCLoot npcloot)
+        {
+            if (npc.type == NPCID.BloodZombie || npc.type == NPCID.Drippler)
             {
-                Projectile.NewProjectile(player.GetSource_Accessory(Item), player.Center, Vector2.Zero, ProjectileType<PontiffsPiperSquid>(), 0, 0, player.whoAmI);
+                npcloot.Add(Type, new Fraction(1, 100));
             }
-        }
-    }
-
-    public class PontiffsPipePlayer : ModPlayer
-    {
-        public bool pontiffPiped;
-        public bool vanityHat;
-        public override void ResetEffects()
-        {
-            pontiffPiped = false;
-            vanityHat = false;
-        }
-
-        public override void FrameEffects()
-        {
-            if (vanityHat)
-                Player.head = Player.head = EquipLoader.GetEquipSlot(Mod, "PontiffsPiperVanity", EquipType.Head);
         }
     }
 
     public class PontiffsPiperSquid : ModProjectile
     {
         public override string Texture => AssetDirectory.Invisible;
-        public Player Owner => Main.player[Projectile.owner];
-        public ref float FireTimer => ref Projectile.ai[0];
-        public ref float BuffFireTimer => ref Projectile.ai[1];
+
+        private Player Owner => Main.player[Projectile.owner];
+        private ref float FireTimer => ref Projectile.ai[0];
+        private ref float BuffFireTimer => ref Projectile.ai[1];
+        public NPC Target
+        {
+            get
+            {
+                if (Projectile.ai[2] < 0 || Projectile.ai[2] > Main.maxNPCs)
+                    return null;
+
+                return Main.npc[(int)Projectile.ai[2]];
+            }
+            set => Projectile.ai[2] = value is null ? -1 : value.whoAmI;
+        }
 
         public override void SetStaticDefaults()
         {
             DisplayName.SetDefault("Blood Piper");
-            ProjectileID.Sets.MinionTargettingFeature[Projectile.type] = true;
-            Projectile.minion = true;
-            Projectile.DamageType = DamageClass.Summon;
+            BloodSquidID = Type;
         }
 
         public override void SetDefaults()
@@ -132,8 +157,6 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             Projectile.minion = true;
             Projectile.DamageType = DamageClass.Summon;
             Projectile.tileCollide = false;
-            Projectile.timeLeft = 100;
-            Projectile.minionSlots = 0;
             Projectile.netImportant = true;
         }
 
@@ -145,11 +168,11 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
                 return;
             }
 
-            var modPlayer = Owner.GetModPlayer<PontiffsPipePlayer>();
-            if (modPlayer.pontiffPiped || modPlayer.vanityHat)
+            var player = Owner;
+            if (player.GetPlayerFlag(EquipKey) || player.GetPlayerFlag(VanityKey))
                 Projectile.timeLeft = 2;
 
-            Projectile.Center = Owner.Center - Vector2.UnitY * 30f * Owner.gravDir;
+            Projectile.Center = player.Center - Vector2.UnitY * 30f * player.gravDir;
 
             Projectile.frameCounter++;
             if (Projectile.frameCounter >= 10)
@@ -158,115 +181,90 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
                 Projectile.frameCounter = 0;
             }
 
-            if (!modPlayer.pontiffPiped || Owner.GetModPlayer<PeculiarPotPlayer>().Potted)
-                return;
-
-            AttackLogic();
-            BuffLogic();
+            if (player.GetPlayerFlag(EquipKey) && !Owner.GetModPlayer<PeculiarPotPlayer>().Potted)
+            {
+                AttackLogic();
+                BuffLogic();
+            }
         }
 
         public void AttackLogic()
         {
-            bool hasTarget = Owner.HasMinionAttackTargetNPC;
-            IEnumerable<NPC> nearbyTargets = new NPC[1];
+            // Find nearest target, prioritizing owner minion attack target
+            Target = Projectile.FindTarget(SQUID_MAX_RANGE, true, useMinionAttackTarget: true);
 
-            if (!hasTarget)
+            // Increment timer when not firing the buff note
+            // Cant go above 1 until animation starts, then the animation will not stop
+            if (FireTimer < 1f && BuffFireTimer < 1f)
+                FireTimer = Math.Min(FireTimer + 1f / SQUID_FIRE_COOLDOWN, 1f);
+
+            // Fires when theres a target OR the animation has already started
+            else if (Target != null || FireTimer > 1f)
             {
-                nearbyTargets = Main.npc.Where(n => n.active && n.CanBeChasedBy(Projectile) && !n.CountsAsACritter && !n.friendly && !n.townNPC && n.Distance(Projectile.Center) < 600 + n.HalfDiagonalLenght() && Collision.CanHit(Projectile.Center, 1, 1, n.Center, 1, 1));
-                if (nearbyTargets.Count() > 0)
-                    hasTarget = true;
-            }
+                float addedToTimer = 1f / SQUID_ATTACK_ANIM_LENGTH;
+                FireTimer += addedToTimer;
 
-            if (FireTimer >= 1 || hasTarget)
-            {
-                //Only charges up towards firing if not already set to fire a buffing shot
-                if (FireTimer < 1 && BuffFireTimer < 1f)
-                    FireTimer += 1 / (60f * 0.5f);
+                Projectile.frame = (int)Math.Min(6 + 6f * (FireTimer - 1f), 11); // Attack animation
 
-                if (FireTimer >= 1)
+                if (FireTimer < 1.3f && FireTimer + addedToTimer >= 1.3f)
                 {
-                    float fireTime = 1 / (60f * 1f);
-                    FireTimer += fireTime;
-                    Projectile.frame = (int)Math.Min(6 + (FireTimer - 1) * 6f, 11);
+                    SoundEngine.PlaySound(ShootSound, Projectile.Center);
 
-                    if (FireTimer < 1.3 && FireTimer + fireTime >= 1.3f)
+                    if (Main.LocalPlayer == Owner)
                     {
-                        int nearestTargetIndex = -1;
-                        if (Owner.HasMinionAttackTargetNPC)
-                            nearestTargetIndex = Owner.MinionAttackTargetNPC;
-                        else
-                        {
-                            NPC nearestTarget = nearbyTargets.OrderBy(n => n.Distance(Projectile.Center)).FirstOrDefault();
-                            nearestTargetIndex = nearestTarget == null ? -1 : nearestTarget.whoAmI;
-                        }
+                        Vector2 projectileVelocity = new Vector2(3f * Owner.direction, -3f * Owner.gravDir);
+                        Vector2 projectilePosition = Projectile.Center + projectileVelocity * 3f;
 
-                        FireProjectile(nearestTargetIndex);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), projectilePosition, projectileVelocity, NoteID, Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.ai[2]);
                     }
-
-                    if (FireTimer >= 2)
-                        FireTimer = 0;
                 }
+
+                if (FireTimer >= 2f)
+                    FireTimer = 0;
             }
-        }
-
-        public void FireProjectile(int nearestTargetIndex)
-        {
-            SoundEngine.PlaySound(PontiffsPiper.ShootSound, Projectile.Center);
-
-            if (Main.myPlayer == Owner.whoAmI)
-            {
-                Vector2 projectileVelocity = new Vector2(3f * Owner.direction, -3f * Owner.gravDir);
-                Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), Projectile.Center + projectileVelocity * 3f, projectileVelocity, ProjectileType<PontiffsPiperNotes>(), PontiffsPiper.NOTEDAMAGE, 0, Owner.whoAmI, 0, nearestTargetIndex);
-                proj.originalDamage = PontiffsPiper.NOTEDAMAGE;
-                proj.netUpdate = true;
-            }
-        }
-
-        public bool IsProjectileMinion(Projectile p)
-        {
-            return p.active && p.minion && p.owner == Projectile.owner && !ProjectileID.Sets.MinionShot[p.type];
         }
 
         public void BuffLogic()
         {
-            //Only buff minions if the player has more than one minion out
-            bool hasMinionsToBuff = Main.projectile.Where(IsProjectileMinion).Count() > 1;
-            bool alreadyBuffingMinion = Owner.ownedProjectileCounts[ProjectileType<PontiffsPiperBuffNotes>()] > 0;
-
-            if (BuffFireTimer >= 1f || (hasMinionsToBuff && !alreadyBuffingMinion))
+            // Increment timer buff 
+            // Cant go above 1 until animation starts, then the animation will not stop
+            if (BuffFireTimer < 1f)
             {
-                float chargeTime = 1 / (60f * MathHelper.Lerp(PontiffsPiper.MINBUFFCOOLDOWN, PontiffsPiper.MAXBUFFCOOLDOWN, Utils.GetLerpValue(0.1f, 1f, Owner.statLife / (float)Owner.statLifeMax, true)));
+                // Faster buff firerate depending on player health
+                float addedToTimer = 1f / (int)MathHelper.Lerp(SQUID_BUFF_COOLDOWN.X, SQUID_BUFF_COOLDOWN.Y, Utils.GetLerpValue(Owner.statLifeMax, Owner.statLifeMax * 0.1f, Owner.statLife, true));
+                BuffFireTimer = Math.Min(BuffFireTimer + addedToTimer, 1f);
+            }
+            // Fires when theres a valid minion and a nearby targetted NPC OR the animation has already started
+            else if (Main.projectile.Any(proj => ValidBuffTarget(proj, Projectile.owner) && Target != null) || BuffFireTimer > 1f)
+            {
+                // Timer used for animation
+                float addedToTimer = 1f / SQUID_ATTACK_ANIM_LENGTH;
+                BuffFireTimer += addedToTimer;
 
-                //Only charges up until reaching 1, or if not firing
-                if (BuffFireTimer < 1f)
-                    BuffFireTimer += chargeTime;
-                else
+                Projectile.frame = (int)Math.Min(6 + 6f * (BuffFireTimer - 1f), 11); // Attack animation
+
+                if (BuffFireTimer < 1.3f && BuffFireTimer + addedToTimer >= 1.3f)
                 {
-                    float fireTime = 1 / (60f * 1f);
+                    SoundEngine.PlaySound(TootSound, Projectile.Center);
 
-                    BuffFireTimer += fireTime;
-                    Projectile.frame = (int)Math.Min(6 + (BuffFireTimer - 1) * 6f, 11);
-
-                    if (BuffFireTimer < 1.3 && BuffFireTimer + fireTime >= 1.3f)
+                    if (Main.myPlayer == Owner.whoAmI)
                     {
-                        SoundEngine.PlaySound(PontiffsPiper.TootSound, Projectile.Center);
+                        Vector2 projectileVelocity = new Vector2(3f * Owner.direction, -3f * Owner.gravDir);
+                        Vector2 projectilePosition = Projectile.Center + projectileVelocity * 3f;
 
-                        if (Main.myPlayer == Owner.whoAmI)
-                        {
-                            Vector2 projectileVelocity = new Vector2(3f * Owner.direction, -3f * Owner.gravDir);
-                            Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), Projectile.Center + projectileVelocity * 3f, projectileVelocity, ProjectileType<PontiffsPiperBuffNotes>(), 0, 0, Owner.whoAmI, -1);
-                        }
+                        int damage = (int)(Projectile.damage * MINION_BUFF_DAMAGE_MULT);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), projectilePosition, projectileVelocity, BuffNoteID, damage, Projectile.knockBack, Owner.whoAmI, -1, -1);
                     }
-
-                    if (BuffFireTimer >= 2)
-                        BuffFireTimer = 0;
                 }
-            }
 
-            else if (alreadyBuffingMinion)
-            {
-                BuffFireTimer = 0f;
+                if (BuffFireTimer >= 2f)
+                    BuffFireTimer = 0;
             }
+        }
+
+        public static bool ValidBuffTarget(Projectile target, int owner)
+        {
+            return target.active && target.minion && target.owner == owner && target.type != BloodSquidID && !ProjectileID.Sets.MinionShot[target.type] && !FablesSets.SubMinion[target.type] && !target.GetProjectileFlag("PontiffsPiperBuff");
         }
 
         public override void OnKill(int timeLeft)
@@ -279,11 +277,9 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             }
 
             for (int i = 0; i < 6; i++)
-            {
                 Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(3f, 3f) * 10f, 5, -Vector2.UnitY * Main.rand.NextFloat(0.2f, 3.2f), 0, default(Color), 1f);
-            }
 
-            SoundEngine.PlaySound(PontiffsPiper.UnsummonSound, Owner.Center);
+            SoundEngine.PlaySound(UnsummonSound, Owner.Center);
         }
 
         //Drawing is done on the player layer
@@ -292,35 +288,33 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
     public class PontiffsPiperNotes : ModProjectile
     {
-        public Player Owner => Main.player[Projectile.owner];
+        public override string Texture => AssetDirectory.EarlyGameMisc + Name;
 
-        public NPC Target {
+        protected Player Owner => Main.player[Projectile.owner];
+        protected virtual Entity Target {
             get {
-                if (Projectile.ai[1] < 0 || Projectile.ai[1] > Main.maxNPCs)
+                if (Projectile.ai[0] < 0 || Projectile.ai[0] > Main.maxNPCs)
                     return null;
 
-                return Main.npc[(int)Projectile.ai[1]];
+                return Main.npc[(int)Projectile.ai[0]];
             }
             set {
                 if (value == null)
-                    Projectile.ai[1] = -1;
+                    Projectile.ai[0] = -1;
                 else
-                    Projectile.ai[1] = value.whoAmI;
+                    Projectile.ai[0] = value.whoAmI;
             }
         }
 
-        public int variant = 0;
-        public float wobble = 1f;
+        private int variant = 0;
+        private float wobble = 1f;
 
-        public override string Texture => AssetDirectory.EarlyGameMisc + Name;
+        protected virtual Color GlowColor => Color.Gold;
+        protected virtual int HomingWaitTime => 20;
+        protected virtual int AimingRampupTime => 140;
+        protected virtual int Lifetime => 600;
 
-        public virtual Color GlowColor => Color.Goldenrod;
-
-        public int HomingWaitTime => 20;
-        public int AimingRampupTime => 140;
-        public int Lifetime => 600;
-
-        public float StartStopTimer {
+        protected float StartStopTimer {
             get {
                 if (Projectile.timeLeft < Lifetime - HomingWaitTime)
                     return 1f;
@@ -329,7 +323,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             }
         }
 
-        public float HomeInTimer {
+        protected float HomeInTimer {
             get {
                 float extraTime = 5;
                 if (Lifetime - Projectile.timeLeft < HomingWaitTime + extraTime)
@@ -346,6 +340,8 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 20;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
             ProjectileID.Sets.MinionShot[Projectile.type] = true;
+
+            NoteID = Type;
         }
 
         public override void SetDefaults()
@@ -355,11 +351,9 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             Projectile.friendly = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
-            Projectile.penetrate = 1;
             Projectile.DamageType = DamageClass.Summon;
-            Projectile.minion = true;
-            Projectile.minionSlots = 0;
             Projectile.timeLeft = Lifetime;
+
             variant = Main.rand.Next(4);
             wobble = 1f;
         }
@@ -368,149 +362,140 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
         {
             Projectile.rotation = Projectile.velocity.X * 0.05f;
 
-            //Blast off.
+            // Spawn dust
             if (Projectile.timeLeft == Lifetime)
             {
                 Vector2 dustCenter = Projectile.Center + Projectile.velocity * 1f;
 
                 for (int i = 0; i < 25; i++)
-                {
-                    Dust.NewDustPerfect(dustCenter, 5, Projectile.velocity.RotatedByRandom(MathHelper.PiOver4) * Main.rand.NextFloat(0.6f, 1f), Scale: Main.rand.NextFloat(1f, 1.3f));
-                }
+                    Dust.NewDustPerfect(dustCenter, DustID.Blood, Projectile.velocity.RotatedByRandom(MathHelper.PiOver4) * Main.rand.NextFloat(0.6f, 1f), Scale: Main.rand.NextFloat(1f, 1.3f));
             }
 
             if (StartStopTimer < 1f)
-                Projectile.velocity *= 1f - (float)Math.Pow(StartStopTimer, 3f) * 0.7f;
-
-            else
+                Projectile.velocity *= 1f - MathF.Pow(StartStopTimer, 3f) * 0.7f;
+            else if (HomeInTimer > 0f)
             {
                 if (Target != null)
                 {
-                    if (!Target.active || Target.dontTakeDamage)
+                    if (!TargetIsValid(Target))
                     {
                         Target = null;
                         return;
                     }
 
-                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.SafeDirectionTo(Target.Center) * 16.01f, 0.02f + 0.2f * (float)Math.Pow(HomeInTimer, 0.8f));
+                    // Move towards target
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.SafeDirectionTo(Target.Center) * 16.01f, 0.02f + 0.2f * MathF.Pow(HomeInTimer, 0.8f));
                 }
-
                 else
                 {
-                    if (Owner.HasMinionAttackTargetNPC)
-                        Target = Main.npc[Owner.MinionAttackTargetNPC];
-
-                    else if (Projectile.timeLeft % 10 == 0)
+                    if (!SelectTarget())
                     {
-                        var nearbyTargets = Main.npc.Where(n => n.active && n.CanBeChasedBy(Projectile) && !n.CountsAsACritter && !n.friendly && !n.townNPC && n.Distance(Projectile.Center) < 600 + n.HalfDiagonalLenght());
-                        if (nearbyTargets.Count() > 0)
-                            Target = nearbyTargets.OrderBy(n => n.Distance(Projectile.Center)).FirstOrDefault();
+                        Projectile.Kill();
+                        return;
                     }
 
-                    if (Target == null || !Target.active || Target.dontTakeDamage)
+                    // Slow down as long as there is no target
+                    if (!TargetIsValid(Target))
                         Projectile.velocity *= 0.9f;
                 }
             }
 
-            Lighting.AddLight(Projectile.Center, Color.Gold.ToVector3());
+            Lighting.AddLight(Projectile.Center, GlowColor.ToVector3());
         }
 
-        public override bool PreDraw(ref Color lightColor)
+        /// <summary>
+        /// Determines if the given target is a valid target. Used to clear the current target if they are deemed invalid.
+        /// </summary>
+        /// <param name="target"></param>
+        /// <returns></returns>
+        protected virtual bool TargetIsValid(Entity target) => target != null && target.active && !(target is NPC npc && npc.dontTakeDamage);
+
+        /// <summary>
+        /// Called when this projectile lacks a valid target. <br/>
+        /// Return false to kill this projectile.
+        /// </summary>
+        /// <returns></returns>
+        protected virtual bool SelectTarget()
         {
-            Texture2D tex = Terraria.GameContent.TextureAssets.Projectile[Type].Value;
-            Rectangle frame = tex.Frame(1, 4, 0, variant, 0, -2);
-            Vector2 origin = frame.Size() / 2f;
-
-            float wobbleSquish = (float)(Math.Sin(wobble * MathHelper.Pi * 5f)) * 0.3f;
-            Vector2 scale = Vector2.Lerp(Vector2.One, new Vector2(1 + wobbleSquish, 1 + (1 - wobbleSquish)), wobble) * Projectile.scale;
-            if (wobble > 0)
-                wobble -= 1 / (60f * 0.4f);
-
-            float opacityMult = MathHelper.Clamp(Projectile.timeLeft / 40f, 0f, 1f);
-
-            Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, frame, Color.White * opacityMult, Projectile.rotation, origin, scale, 0, 0);
-
-            if (StartStopTimer < 1f)
-            {
-                float glowOpacity = 1 - (float)Math.Pow(StartStopTimer, 0.5f);
-                Color glowColor = GlowColor with { A = 0 } * glowOpacity;
-
-                Main.EntitySpriteDraw(tex, Projectile.Center - Main.screenPosition, frame, glowColor * opacityMult, Projectile.rotation, origin, scale, 0, 0);
-            }
-
-            return false;
+            Target = Projectile.FindTarget(SQUID_MAX_RANGE, true, (target, canBeChased) => TargetIsValid(target) && canBeChased, useMinionAttackTarget: true);
+            return true;
         }
 
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.NPCDeath12, Projectile.Center);
 
+            // On kill dust
             int numParticles = Main.rand.Next(4, 7);
             for (int i = 0; i < numParticles; i++)
             {
-                Vector2 velocity = Projectile.velocity.SafeNormalize(Vector2.UnitY).RotatedByRandom(MathHelper.Pi / 6f) * (1f + 8f * (float)Math.Pow(Main.rand.NextFloat(), 4f));
-                Dust.NewDustPerfect(Projectile.Center, 5, velocity, Scale: Main.rand.NextFloat(1f, 1.3f));
+                Vector2 velocity = Projectile.velocity.SafeNormalize(Vector2.UnitY).RotatedByRandom(MathHelper.Pi / 6f) * (1f + 8f * MathF.Pow(Main.rand.NextFloat(), 4f));
+                Dust.NewDustPerfect(Projectile.Center, DustID.Blood, velocity, Scale: Main.rand.NextFloat(1f, 1.3f));
             }
         }
 
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        public override bool PreDraw(ref Color lightColor)
         {
+            Texture2D texture = TextureAssets.Projectile[Type].Value;
+
+            Vector2 drawPosition = Projectile.Center - Main.screenPosition;
+            float opacity = MathHelper.Clamp(Projectile.timeLeft / 40f, 0f, 1f);
+            Rectangle frame = texture.Frame(1, 4, 0, variant, 0, -2);
+            Vector2 origin = frame.Size() / 2f;
+
+            float wobbleSquish = MathF.Sin(wobble * MathHelper.Pi * 5f) * 0.3f;
+            Vector2 scale = Vector2.Lerp(Vector2.One, new Vector2(1 + wobbleSquish, 1 + (1 - wobbleSquish)), wobble) * Projectile.scale;
+            if (wobble > 0)
+                wobble -= 1 / (60f * 0.4f);
+
+            Main.EntitySpriteDraw(texture, drawPosition, frame, Color.White * opacity, Projectile.rotation, origin, scale, 0, 0);
+
+            if (StartStopTimer < 1f)
+            {
+                float glowOpacity = 1 - MathF.Pow(StartStopTimer, 0.5f);
+                Color glowColor = GlowColor with { A = 0 } * glowOpacity;
+
+                Main.EntitySpriteDraw(texture, drawPosition, frame, glowColor * opacity, Projectile.rotation, origin, scale, 0, 0);
+            }
+
+            return false;
         }
     }
 
     public class PontiffsPiperBuffNotes : PontiffsPiperNotes, IDrawPixelated
     {
-        public struct MusicSheetNote
-        {
-            public Rectangle frame;
-            public int variant;
-            public int elevation;
-            public float completionAroundMusic;
-            public float minSpacing;
+        public DrawhookLayer layer => DrawhookLayer.AboveNPCs;
 
-            public MusicSheetNote(float completion)
+        private List<MusicSheetNote> Melody;
+        private PrimitiveClosedLoop Loop;
+        private float AuraRadius;
+        private float MusicLoopApparitionTime = 0f;
+        private Color LoopColor;
+
+        protected override Entity Target 
+        {
+            get
             {
-                variant = completion == 0 ? 0 : Main.rand.Next(1, 5);
-                frame = new Rectangle(0, 38 * variant, 20, 36);
-                elevation = completion == 0 ? 0 : Main.rand.Next(-14, 3);
-                completionAroundMusic = completion;
-                switch (variant)
-                {
-                    case 0:
-                        minSpacing = 14;
-                        break;
-                    case 1:
-                        minSpacing = 6;
-                        break;
-                    case 2:
-                        minSpacing = 14;
-                        break;
-                    case 3:
-                        minSpacing = 16;
-                        break;
-                    case 4:
-                    default:
-                        minSpacing = 14;
-                        break;
-                }
+                if (Projectile.ai[0] < 0 || Projectile.ai[0] > Main.maxProjectiles)
+                    return null;
+
+                return Main.projectile[(int)Projectile.ai[0]];
+            }
+            set
+            {
+                if (value == null)
+                    Projectile.ai[0] = -1;
+                else
+                    Projectile.ai[0] = value.whoAmI;
             }
         }
 
-        public List<MusicSheetNote> melody;
-        public float auraRadius;
+        private bool IsAuraMode => Projectile.ai[1] >= 0 && Projectile.ai[1] < Main.maxProjectiles;
+        private ref float FireTimer => ref Projectile.ai[2];
 
-        public DrawhookLayer layer => DrawhookLayer.AboveNPCs;
-        public override bool? CanDamage() => false;
-        public override Color GlowColor => Color.Crimson;
+        protected override Color GlowColor => Color.Crimson;
 
-        public PrimitiveClosedLoop loopDrawer;
-        public float musicLoopApparitionTime = 0f;
-
-        public bool IsAuraMode {
-            get => Projectile.ai[0] >= 0 && Projectile.ai[0] < Main.maxProjectiles;
-        }
-
-        public ref float FireTimer => ref Projectile.ai[1];
+        public override void SetStaticDefaults() => BuffNoteID = Type;
 
         public override void SetDefaults()
         {
@@ -518,110 +503,108 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             Projectile.penetrate = -1;
         }
 
-        public bool IsProjectileMinion(Projectile p)
-        {
-            return p.active && p.minion && p.owner == Projectile.owner && !ProjectileID.Sets.MinionShot[p.type] && p.type != ProjectileType<PontiffsPiperSquid>() && !FablesSets.SubMinion[p.type];
-        }
-
         public override void AI()
         {
-            //Blast off.
-            if (Projectile.timeLeft == Lifetime)
-            {
-                Vector2 dustCenter = Projectile.Center + Projectile.velocity * 1f;
-
-                for (int i = 0; i < 25; i++)
-                {
-                    Dust.NewDustPerfect(dustCenter, 5, Projectile.velocity.RotatedByRandom(MathHelper.PiOver4) * Main.rand.NextFloat(0.6f, 1f), Scale: Main.rand.NextFloat(1f, 1.3f));
-                }
-            }
-
-            Lighting.AddLight(Projectile.Center, Color.Crimson.ToVector3());
-
             if (!IsAuraMode)
             {
-                Projectile.rotation = Projectile.velocity.X * 0.05f;
+                // Run base AI to home in on target
+                base.AI();
 
-                //Start by slowing down
-                if (StartStopTimer < 1f)
-                    Projectile.velocity *= 1f - (float)Math.Pow(StartStopTimer, 3f) * 0.7f;
-
-                else if (HomeInTimer > 0f)
+                // Anchor to projectile once close enough
+                if (Target != null && Projectile.Distance(Target.Center) < 10f)
                 {
-                    var ownerMinions = Main.projectile.Where(IsProjectileMinion);
-                    if (ownerMinions.Count() == 0)
-                    {
-                        Projectile.Kill();
-                        return;
-                    }
+                    SoundEngine.PlaySound(BuffMinionSound, Projectile.Center);
 
-                    Projectile target = ownerMinions.OrderBy(p => p.Distance(Projectile.Center)).FirstOrDefault();
-                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, Projectile.SafeDirectionTo(target.Center) * 16.01f, 0.02f + 0.2f * (float)Math.Pow(HomeInTimer, 0.8f));
-
-                    if (Projectile.Distance(target.Center) < 10f)
-                    {
-                        Projectile.ai[0] = target.whoAmI;
-                        Projectile.rotation = 0f;
-                        SoundEngine.PlaySound(PontiffsPiper.BuffMinionSound, Projectile.Center);
-                        Projectile.timeLeft = (int)(PontiffsPiper.MINIONBUFFTIME * 60f);
-                        if (Main.netMode == NetmodeID.MultiplayerClient && Main.myPlayer == Projectile.owner)
-                            new PontiffsPiperBuffAuraPacket(Projectile).Send(-1, -1, false);
-                    }
+                    Projectile.ai[1] = Target.whoAmI;
+                    Projectile.rotation = 0f;
+                    Projectile.timeLeft = MINION_BUFF_DURATION;
+                    Projectile.netUpdate = true;
                 }
             }
-
             else
             {
-                Projectile anchor = Main.projectile[(int)Projectile.ai[0]];
+                Projectile anchor = Target as Projectile;
+
                 if (Main.myPlayer == Projectile.owner && !anchor.active || anchor.owner != Projectile.owner)
                 {
                     Projectile.Kill();
                     return;
                 }
 
-                Projectile.rotation += 0.04f + 0.26f * (1 - musicLoopApparitionTime);
+                // Mark this minion as currently possessing a buff
+                anchor.SetProjectileFlag("PontiffsPiperBuff");
+
+                Projectile.rotation += 0.04f + 0.26f * (1 - MusicLoopApparitionTime);
                 Projectile.velocity = Vector2.Zero;
                 Projectile.Center = anchor.Center;
 
-                auraRadius = anchor.HalfDiagonalLenght() + 30f;
+                AuraRadius = anchor.HalfDiagonalLenght() + 30f;
 
-                if (!Main.dedServ)
-                {
-                    if (loopDrawer == null)
-                        loopDrawer = new PrimitiveClosedLoop(50, WidthFunction, ColorFunction);
-                    loopDrawer.SetPositionsCircle(Projectile.Center, auraRadius, Projectile.rotation);
-                }
+                AttackLogic();
+                ManagePrimLoop();
 
-                FireTimer += 1 / (60f * PontiffsPiper.MINIONBUFFFIRECOOLDOWN * (0.25f + 0.75f * Utils.GetLerpValue(0.1f, 1f, Owner.statLife / (float)Owner.statLifeMax, true)));
-
-
-                if (FireTimer > 1f)
-                {
-                    var nearbyTargets = Main.npc.Where(n => n.active && n.CanBeChasedBy(Projectile) && !n.CountsAsACritter && !n.friendly && !n.townNPC && n.Distance(Projectile.Center) < 800 + n.HalfDiagonalLenght() && Collision.CanHitLine(Projectile.Center, 1, 1, n.Center, 1, 1));
-                    if (nearbyTargets.Count() == 0)
-                        return;
-
-                    FireTimer = 0f;
-                    if (Main.myPlayer == Owner.whoAmI)
-                    {
-                        Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<PontiffsPiperBloodShot>(), PontiffsPiper.MINIONBUFFDAMAGE, 2, Main.myPlayer);
-                        proj.originalDamage = PontiffsPiper.MINIONBUFFDAMAGE;
-                    }
-                }
+                Lighting.AddLight(Projectile.Center, GlowColor.ToVector3());
             }
         }
 
-        public float WidthFunction(float completion)
+        public void AttackLogic()
         {
-            return 14f;
+            // Increment timer
+            float addedToTimer = 1f / (int)MathHelper.Lerp(MINION_BUFF_FIRE_COOLDOWN.X, MINION_BUFF_FIRE_COOLDOWN.Y, Utils.GetLerpValue(Owner.statLifeMax, Owner.statLifeMax * 0.1f, Owner.statLife, true));
+            FireTimer += addedToTimer;
+
+            if (FireTimer > 1f)
+            {
+                // Find nearest target, prioritizing owner minion attack target
+                NPC target = Projectile.FindTarget(SQUID_MAX_RANGE, true, useMinionAttackTarget: true);
+                if (target is null)
+                    return;
+
+                SoundEngine.PlaySound(BuffProjectileFireSound, Projectile.Center);
+                FireTimer = 0f;
+
+                if (Main.LocalPlayer == Owner)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, BloodShotID, Projectile.damage, Projectile.knockBack, Projectile.owner);
+            }
         }
 
-        public Color colorMult;
-        public Color ColorFunction(float completion)
+        protected override bool TargetIsValid(Entity target) => target is Projectile projectile && PontiffsPiperSquid.ValidBuffTarget(projectile, Projectile.owner);
+
+        protected override bool SelectTarget()
         {
-            return colorMult;
+            List<Projectile> minions = [];
+            foreach (var projectile in Main.ActiveProjectiles)
+            {
+                if (PontiffsPiperSquid.ValidBuffTarget(projectile, Projectile.owner))
+                    minions.Add(projectile);
+            }
+
+            Target = minions.OrderBy(proj => proj.Distance(Projectile.Center)).FirstOrDefault();
+
+            return Target != null;
         }
 
+        public override void OnKill(int timeLeft)
+        {
+            // No effects or sound when in aura mode
+            if (IsAuraMode)
+                return;
+            else
+                base.OnKill(timeLeft);
+        }
+
+        public override bool? CanDamage() => false;
+
+        private void ManagePrimLoop()
+        {
+            if (Main.dedServ)
+                return;
+
+            Loop ??= new PrimitiveClosedLoop(50, f => 14f, f => LoopColor);
+            Loop.SetPositionsCircle(Projectile.Center, AuraRadius, Projectile.rotation);
+        }
+
+        #region Visuals
         public override bool PreDraw(ref Color lightColor)
         {
             if (!IsAuraMode)
@@ -632,173 +615,213 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             return false;
         }
 
-        public void DrawMusicNotes()
+        private void DrawMusicNotes()
         {
-            if (auraRadius == 0)
+            if (AuraRadius == 0)
                 return;
 
-            if (melody == null)
+            // Initialize music note ring
+            if (Melody == null)
             {
-                melody = new List<MusicSheetNote>();
+                Melody = [];
                 float melodyProgress = 0f;
-                float totalCircumference = auraRadius * 2f * MathHelper.Pi;
+                float totalCircumference = AuraRadius * 2f * MathHelper.Pi;
 
                 while (melodyProgress < totalCircumference * 0.95f)
                 {
-                    melody.Add(new MusicSheetNote(melodyProgress / totalCircumference));
-                    melodyProgress += melody[melody.Count - 1].minSpacing + Main.rand.NextFloat(0f, 20f);
+                    Melody.Add(new MusicSheetNote(melodyProgress / totalCircumference));
+                    melodyProgress += Melody[Melody.Count - 1].MinSpacing + Main.rand.NextFloat(0f, 20f);
                 }
             }
 
-            Texture2D notesShadows = (Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperNoteSilouettes").Value);
-            Texture2D notes = (Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperNoteSmall").Value);
+            Texture2D notesShadows = ModContent.Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperNoteSilouettes").Value;
+            Texture2D notes = ModContent.Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperNoteSmall").Value;
 
             DrawNoteRing(notesShadows, Color.Maroon * 0.7f);
             DrawNoteRing(notes, Color.White);
         }
 
-        public void DrawNoteRing(Texture2D noteTex, Color color)
+        private void DrawNoteRing(Texture2D noteTex, Color color)
         {
-            foreach (MusicSheetNote note in melody)
+            foreach (MusicSheetNote note in Melody)
             {
-                float rotation = Projectile.rotation + note.completionAroundMusic * MathHelper.TwoPi + 0.03f;
-                Vector2 position = Projectile.Center + rotation.ToRotationVector2() * (auraRadius + note.elevation);
-                Vector2 origin = new Vector2(2f, note.frame.Height / 2f);
+                float rotation = Projectile.rotation + note.CompletionAroundMusic * MathHelper.TwoPi + 0.03f;
+                Vector2 position = Projectile.Center + rotation.ToRotationVector2() * (AuraRadius + note.Elevation);
+                Vector2 origin = new Vector2(2f, note.Frame.Height / 2f);
 
-                Main.EntitySpriteDraw(noteTex, position - Main.screenPosition, note.frame, color * musicLoopApparitionTime, rotation + MathHelper.PiOver2 + 0.1f, origin, 1f, 0, 0);
+                Main.EntitySpriteDraw(noteTex, position - Main.screenPosition, note.Frame, color * MusicLoopApparitionTime, rotation + MathHelper.PiOver2 + 0.1f, origin, 1f, 0, 0);
+            }
+        }
+
+        private struct MusicSheetNote
+        {
+            public Rectangle Frame;
+            public int Variant;
+            public int Elevation;
+            public float CompletionAroundMusic;
+            public float MinSpacing;
+
+            public MusicSheetNote(float completion)
+            {
+                Variant = completion == 0 ? 0 : Main.rand.Next(1, 5);
+                Frame = new Rectangle(0, 38 * Variant, 20, 36);
+                Elevation = completion == 0 ? 0 : Main.rand.Next(-14, 3);
+                CompletionAroundMusic = completion;
+                switch (Variant)
+                {
+                    case 0:
+                        MinSpacing = 14;
+                        break;
+                    case 1:
+                        MinSpacing = 6;
+                        break;
+                    case 2:
+                        MinSpacing = 14;
+                        break;
+                    case 3:
+                        MinSpacing = 16;
+                        break;
+                    case 4:
+                    default:
+                        MinSpacing = 14;
+                        break;
+                }
             }
         }
 
         public void DrawPixelated(SpriteBatch spriteBatch)
         {
-            if (!IsAuraMode || loopDrawer == null)
+            if (!IsAuraMode || Loop is null)
                 return;
 
             if (Projectile.timeLeft > 40f)
             {
-                musicLoopApparitionTime += 1 / (60f * 0.15f);
-                if (musicLoopApparitionTime > 1f)
-                    musicLoopApparitionTime = 1f;
+                MusicLoopApparitionTime += 1 / (60f * 0.15f);
+                if (MusicLoopApparitionTime > 1f)
+                    MusicLoopApparitionTime = 1f;
             }
             else
-                musicLoopApparitionTime = Projectile.timeLeft / 40f;
-
+                MusicLoopApparitionTime = Projectile.timeLeft / 40f;
 
             Effect effect = AssetDirectory.PrimShaders.TextureMap;
             effect.Parameters["scroll"].SetValue(0f);
             effect.Parameters["repeats"].SetValue(5f);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperBar").Value);
+            effect.Parameters["sampleTexture"].SetValue(ModContent.Request<Texture2D>(AssetDirectory.EarlyGameMisc + "PontiffsPiperBar").Value);
 
-            colorMult = Color.White * musicLoopApparitionTime;
-            //for (int i = 0; i < 4; i++)
-            //    loopDrawer?.Render(effect, -Main.screenPosition + (i / 4f * MathHelper.TwoPi).ToRotationVector2() * 2f );
-            loopDrawer?.Render(effect, -Main.screenPosition + Vector2.UnitY * 2f);
+            // Shadow with offset
+            LoopColor = Color.White * MusicLoopApparitionTime;
+            Loop?.Render(effect, -Main.screenPosition + Vector2.UnitY * 2f);
 
-            colorMult = Color.White with { A = 0 } * musicLoopApparitionTime * 0.02f;
-            loopDrawer?.Render(effect, -Main.screenPosition);
-        }
-    }
-
-    [Serializable]
-    public class PontiffsPiperBuffAuraPacket : Module
-    {
-        byte whoAmI;
-        int identity;
-        int minionIdentity;
-        int minionIndex;
-
-        public PontiffsPiperBuffAuraPacket(Projectile proj)
-        {
-            whoAmI = (byte)proj.owner;
-            identity = proj.identity;
-            minionIdentity = Main.projectile[(int)proj.ai[0]].identity;
-            minionIndex = (int)proj.ai[0];
+            LoopColor = Color.White with { A = 0 } * MusicLoopApparitionTime * 0.02f;
+            Loop?.Render(effect, -Main.screenPosition);
         }
 
-        protected override void Receive()
-        {
-            Projectile proj = null;
-            int buffedMinion = -1;
-
-            //Fast check in case the minion's index is the same across clients
-            if (Main.projectile[minionIndex].identity == minionIdentity)
-                buffedMinion = minionIndex;
-
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                if (Main.projectile[i].owner == whoAmI && Main.projectile[i].identity == identity)
-                {
-                    proj = Main.projectile[i];
-
-                    if (buffedMinion != -1)
-                        break;
-                }
-
-                if (buffedMinion == -1 && Main.projectile[i].owner == whoAmI && Main.projectile[i].identity == minionIdentity)
-                {
-                    buffedMinion = i;
-                    if (proj != null)
-                        break;
-                }
-            }
-
-            if (proj == null || buffedMinion == -1)
-                return;
-
-            proj.ai[0] = buffedMinion;
-            if (Main.netMode == NetmodeID.Server)
-                Send(-1, whoAmI, false);
-        }
+        #endregion
     }
 
     public class PontiffsPiperBloodShot : ModProjectile, IDrawPixelated
     {
-        public DrawhookLayer layer => DrawhookLayer.AboveTiles;
         public override string Texture => AssetDirectory.Particles + "StreakBloom";
-        public Player Owner => Main.player[Projectile.owner];
+        public DrawhookLayer layer => DrawhookLayer.AboveTiles;
 
-        internal PrimitiveTrail TrailDrawer;
-        private List<Vector2> cache;
-        public bool playedFireSound = false;
+        private PrimitiveTrail Trail;
+        private List<Vector2> Cache;
 
         public override void SetStaticDefaults()
         {
             DisplayName.SetDefault("Blood Shot");
             ProjectileID.Sets.MinionShot[Type] = true;
+            BloodShotID = Type;
         }
 
         public override void SetDefaults()
         {
-            Main.projFrames[Projectile.type] = 5;
-            Projectile.width = 14;
-            Projectile.height = 14;
+            Projectile.width = 10;
+            Projectile.height = 10;
             Projectile.friendly = true;
-            Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 60;
             Projectile.DamageType = DamageClass.Summon;
-            Projectile.minion = true;
-            Projectile.minionSlots = 0;
-            Projectile.ArmorPenetration = 5;
         }
 
         public override void AI()
         {
-            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-            Projectile.scale = 0.55f + 0.4f * (float)Math.Pow(Projectile.timeLeft / 60f, 0.5f);
-
-            if (!Main.dedServ)
+            // Track target
+            var target = Projectile.FindTarget(MINION_BUFF_MAX_RANGE, true, useMinionAttackTarget: true);
+            if (target is null)
             {
-                ManageCache();
-                ManageTrail();
-
-                if (!playedFireSound)
-                {
-                    playedFireSound = true;
-                    SoundEngine.PlaySound(PontiffsPiper.BuffProjectileFireSound, Projectile.Center);
-                }
+                Projectile.Kill();
+                return;
+            }
+            else
+            {
+                Vector2 direction = (target.Center - Projectile.Center).SafeNormalize(Vector2.One) * 17f;
+                Projectile.velocity = Vector2.Lerp(Projectile.velocity, direction, 0.15f);
             }
 
+            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            Projectile.scale = 0.55f + 0.4f * MathF.Pow(Projectile.timeLeft / 60f, 0.5f);
+
+            PassiveEffects();
+            ManageTrail();
+        }
+
+        private void ManageTrail()
+        {
+            if (Main.dedServ)
+                return;
+
+            Vector2 position = Projectile.Center + Projectile.velocity;
+
+            // Initialize cache
+            Cache ??= [.. Enumerable.Repeat(position, 15)];
+
+            Cache.Add(Projectile.Center + Projectile.velocity);
+            while (Cache.Count > 15)
+                Cache.RemoveAt(0);
+
+            Trail = Trail ?? new PrimitiveTrail(30, f => f * 3f, f => Color.Red with { A = 100 } * MathF.Sqrt(f));
+            Trail.SetPositionsSmart(Cache, Projectile.Center, FablesUtils.RigidPointRetreivalFunction);
+            Trail.NextPosition = Projectile.Center + Projectile.velocity * 2f;
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            SoundEngine.PlaySound(SoundID.NPCDeath11 with { MaxInstances = 0 }, Projectile.Center);
+            DeathEffects();
+        }
+
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Collision.HitTiles(Projectile.position, Projectile.velocity, Projectile.width, Projectile.height);
+            SoundEngine.PlaySound(SoundID.NPCDeath11 with { MaxInstances = 0 }, Projectile.Center);
+            DeathEffects();
+
+            return true;
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            if (Main.dedServ || Cache is null || Cache.Count < 2)
+                return;
+
+            // Spawn ghost trail when destroyed
+            GhostTrail clone = new GhostTrail(Cache, Trail, 0.25f)
+            {
+                ShrinkTrailLenght = true,
+                Pixelated = true,
+                DrawLayer = DrawhookLayer.AboveTiles
+            };
+            GhostTrailsHandler.LogNewTrail(clone);
+        }
+
+        #region Visuals
+        private void PassiveEffects()
+        {
+            if (Main.dedServ)
+                return;
+
+            // Dust
             if (Main.rand.NextBool())
             {
                 Vector2 dustCenter = Projectile.Center - Projectile.velocity * 0.5f + Main.rand.NextVector2Circular(4f, 4f);
@@ -813,109 +836,21 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
                     Dust.NewDustPerfect(dustCenter, DustID.Blood, dustSpeed, Scale: Main.rand.NextFloat(0.7f, 1f));
                 }
             }
-
-            var target = Main.npc.Where(n => n.active &&
-            n.CanBeChasedBy(Projectile) && !n.townNPC && !n.CountsAsACritter &&
-            Vector2.Distance(n.Center, Projectile.Center) < 800
-            // &&
-            //Vector2.Dot(Projectile.DirectionTo(n.Center), Projectile.velocity.SafeNormalize(Vector2.Zero)) > 0.5f
-            ).OrderBy(n => Vector2.Distance(n.Center, Projectile.Center)).FirstOrDefault();
-            if (target != default && target != null)
-            {
-                Vector2 direction = (target.Center - Projectile.Center).SafeNormalize(Vector2.One) * 17f;
-                Projectile.velocity = Vector2.Lerp(Projectile.velocity, direction, 0.15f);
-            }
-
-            else
-            {
-                Projectile.Kill();
-            }
         }
 
-        public override bool PreDraw(ref Color lightColor)
+        private void DeathEffects()
         {
-            Texture2D streakBloomTex = TextureAssets.Projectile[Type].Value;
-
-            Color bloomColor = Color.Red with { A = 120 };
-            Vector2 bloomSquish = new Vector2(1f, 0.7f) * Projectile.scale;
-            Main.EntitySpriteDraw(streakBloomTex, Projectile.Center - Main.screenPosition, null, bloomColor, Projectile.rotation, streakBloomTex.Size() / 2, bloomSquish, 0, 0);
-            return false;
-        }
-
-        public void ManageCache()
-        {
-            //Initialize the cache
-            if (cache == null)
-            {
-                cache = new List<Vector2>();
-                for (int i = 0; i < 15; i++)
-                {
-                    cache.Add(Projectile.Center);
-                }
-            }
-            cache.Add(Projectile.Center + Projectile.velocity);
-
-            while (cache.Count > 15)
-            {
-                cache.RemoveAt(0);
-            }
-        }
-
-        public void ManageTrail()
-        {
-            TrailDrawer = TrailDrawer ?? new PrimitiveTrail(30, WidthFunction, ColorFunction);
-            TrailDrawer.SetPositionsSmart(cache, Projectile.Center, FablesUtils.RigidPointRetreivalFunction);
-            TrailDrawer.NextPosition = Projectile.Center + Projectile.velocity * 2f;
-        }
-
-        internal Color colorUsed;
-        internal Color ColorFunction(float completionRatio)
-        {
-            float fadeOpacity = (float)Math.Sqrt(completionRatio);
-            return colorUsed * fadeOpacity;
-        }
-        internal float WidthFunction(float completionRatio)
-        {
-            return 3f * completionRatio;
-        }
-
-
-        public void DrawPixelated(SpriteBatch spriteBatch)
-        {
-            colorUsed = Color.Red with { A = 100 };
-            TrailDrawer?.Render(null, -Main.screenPosition);
-        }
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            for (int j = 0; j < 3; j++)
-            {
-                Vector2 dustCenter = target.Center + Main.rand.NextVector2Circular(2f, 2f);
-                dustCenter += Projectile.velocity.SafeNormalize(Vector2.Zero).RotatedBy(MathHelper.PiOver2) * Main.rand.NextFloat(-1f, 1f) * 7f;
-
-                int dustCount = Main.rand.Next(2, 7);
-                for (int i = 0; i < dustCount; i++)
-                {
-                    Vector2 dustSpeed = Projectile.velocity.SafeNormalize(Vector2.Zero).RotatedByRandom(MathHelper.PiOver4 * 0.56f) * Main.rand.NextFloat(4f, 8f);
-                    Dust.NewDustPerfect(dustCenter, DustID.Blood, dustSpeed, Scale: Main.rand.NextFloat(1.3f, 2f));
-                }
-            }
-        }
-
-        public override void OnKill(int timeLeft)
-        {
-            if (timeLeft == 60)
+            if (Main.dedServ)
                 return;
 
-            Collision.HitTiles(Projectile.position, Projectile.velocity, Projectile.width, Projectile.height);
-            SoundEngine.PlaySound(SoundID.NPCDeath11 with { MaxInstances = 0 }, Projectile.Center);
-
-            if (!Main.dedServ && cache != null && cache.Count > 1)
+            if (Cache != null && Cache.Count > 1)
             {
-                GhostTrail clone = new GhostTrail(cache, TrailDrawer, 0.25f);
-                clone.ShrinkTrailLenght = true;
-                clone.Pixelated = true;
-                clone.DrawLayer = DrawhookLayer.AboveTiles;
+                GhostTrail clone = new GhostTrail(Cache, Trail, 0.25f)
+                {
+                    ShrinkTrailLenght = true,
+                    Pixelated = true,
+                    DrawLayer = DrawhookLayer.AboveTiles
+                };
                 GhostTrailsHandler.LogNewTrail(clone);
             }
 
@@ -927,5 +862,20 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
                 Dust.NewDustPerfect(Projectile.Center, DustID.Blood, dustSpeed, Scale: Main.rand.NextFloat(1f, 1.4f));
             }
         }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Texture2D streakBloomTex = TextureAssets.Projectile[Type].Value;
+
+            Color bloomColor = Color.Red with { A = 120 };
+            Vector2 bloomSquish = new Vector2(1f, 0.7f) * Projectile.scale;
+
+            Main.EntitySpriteDraw(streakBloomTex, Projectile.Center - Main.screenPosition, null, bloomColor, Projectile.rotation, streakBloomTex.Size() / 2, bloomSquish, 0, 0);
+            return false;
+        }
+
+        public void DrawPixelated(SpriteBatch spriteBatch) => Trail?.Render(null, -Main.screenPosition);
+
+        #endregion
     }
 }

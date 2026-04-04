@@ -16,6 +16,7 @@ namespace CalamityFables.Core
         public static bool[] CustomContainer = TilesFactory.CreateBoolSet(false);
         public static bool[] WallMountedContainer = TilesFactory.CreateBoolSet(false);
         public static bool[] CustomDoor = TilesFactory.CreateBoolSet(false);
+        public static bool[] CustomMusicBox = TilesFactory.CreateBoolSet(false);
         public static bool[] ForceHouseWall = TilesFactory.CreateBoolSet(false);
         public static bool[] CustomPlaceSound = TilesFactory.CreateBoolSet(false);
         public static bool[] CustomFramingPostProcessing = TilesFactory.CreateBoolSet(false);

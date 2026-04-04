@@ -1,6 +1,8 @@
 ﻿using Microsoft.CodeAnalysis.Text;
 using Terraria.DataStructures;
+using Terraria.GameContent.Drawing;
 using Terraria.ObjectData;
+using Terraria.Utilities;
 
 namespace CalamityFables.Helpers
 {
@@ -568,6 +570,38 @@ namespace CalamityFables.Helpers
             }
 
             return false;
+        }
+
+        public static void MusicBoxParticles(int i, int j)
+        {
+            // This code spawns the music notes when the music box is open.
+            if (Main.gamePaused || !Main.instance.IsActive || Lighting.UpdateEveryFrame && new FastRandom(Main.TileFrameSeed).WithModifier(i, j).Next(4) != 0)
+            {
+                return;
+            }
+
+            Tile tile = Main.tile[i, j];
+            if (!TileDrawing.IsVisible(tile) || (int)Main.timeForVisualEffects % 7 != 0 || !Main.rand.NextBool(3))
+            {
+                return;
+            }
+
+            int MusicNote = Main.rand.Next(570, 573);
+            Vector2 SpawnPosition = new Vector2(i * 16 + 8, j * 16 - 8);
+            Vector2 NoteMovement = new Vector2(Main.WindForVisuals * 2f, -0.5f);
+            NoteMovement.X *= Main.rand.NextFloat(0.5f, 1.5f);
+            NoteMovement.Y *= Main.rand.NextFloat(0.5f, 1.5f);
+            switch (MusicNote)
+            {
+                case 572:
+                    SpawnPosition.X -= 8f;
+                    break;
+                case 571:
+                    SpawnPosition.X -= 4f;
+                    break;
+            }
+
+            Gore.NewGore(new EntitySource_TileUpdate(i, j), SpawnPosition, NoteMovement, MusicNote, 0.8f);
         }
 
         /// <summary>

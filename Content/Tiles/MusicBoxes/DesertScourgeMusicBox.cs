@@ -32,7 +32,6 @@ namespace CalamityFables.Content.Tiles.MusicBox
     {
         public override void Load()
         {
-            FablesGeneralSystemHooks.SwitchMusicBox += ThreeStateMusicBox;
         }
 
         private bool ThreeStateMusicBox(int i, int j) => FablesUtils.MultiWayMusicBoxSwitch(Type, i, j, 3);
@@ -45,6 +44,7 @@ namespace CalamityFables.Content.Tiles.MusicBox
             Main.tileObsidianKill[Type] = true;
             TileID.Sets.HasOutlines[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;
+            FablesGeneralSystemHooks.SwitchMusicBox.Add(Type, ThreeStateMusicBox);
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
             TileObjectData.newTile.Origin = new Point16(0, 1);

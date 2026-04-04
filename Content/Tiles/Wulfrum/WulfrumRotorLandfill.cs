@@ -18,7 +18,7 @@ namespace CalamityFables.Content.Tiles.Wulfrum
             if ((i + j) % (oneInXGearsRotate * 2) == 0)
                 return 1;
 
-            else if ((i + j) % (oneInXGearsRotate * 2) == 0)
+            else if ((i + j) % (oneInXGearsRotate * 2) == oneInXGearsRotate)
                 return -1;
 
             return 0;

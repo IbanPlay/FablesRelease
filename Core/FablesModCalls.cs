@@ -1,3 +1,4 @@
+using CalamityFables.Content.Boss.DesertWormBoss;
 using CalamityFables.Content.Boss.SeaKnightMiniboss;
 using CalamityFables.Content.NPCs.Wulfrum;
 using Terraria.Localization;
@@ -32,6 +33,8 @@ namespace CalamityFables.Core
 
             switch (callType)
             {
+                case "spiritcrossmod.kaiju":
+                    return ScourgeVsScarab.HandleModCall(args);
                 case "progression.defeatedwulfrumtrial":
                     return WulfrumNexus.CanWulfrumNexusSpawnNaturally;
                 case "progression.defeatednautilus":
@@ -126,12 +129,19 @@ namespace CalamityFables.Core
                 case "vfx.customdrawlayers.drawbehindnonsolidtiles":
                     FablesDrawLayers.DrawThings_BehindNonSolidTiles();
                     return true;
-                case "vfx.customdrawlayers.drawbehindsolidtiles":
+                case "vfx.customdrawlayers.drawbehindsolidtilesbehindbgnpcs":
                     FablesDrawLayers.DrawThings_BehindSolidTilesAndBackgroundNPCs();
+                    return true;
+                case "vfx.customdrawlayers.drawbehindsolidtilesabovebgnpcs":
+                    FablesDrawLayers.DrawThings_BehindSolidTilesAboveBackgroundNPCs();
                     return true;
                 case "vfx.customdrawlayers.drawabovesolidtiles":
                     FablesDrawLayers.DrawThings_AboveSolidTiles();
                     return true;
+                case "vfx.customdrawlayers.drawabovenpcs":
+                    FablesDrawLayers.DrawThings_AboveNPCs();
+                    return true;
+
 
                 case "vfx.displaybossintrocard":
                     if (!FablesConfig.Instance.BossIntroCardsActivated)
@@ -165,6 +175,57 @@ namespace CalamityFables.Core
                     }
 
                     BossIntroScreens.currentCard = newCard;
+                    return true;
+
+                case "vfx.cameramagnetwithimmunity":
+                    if (args.Length < 4)
+                        throw new ArgumentException("vfx.cameramagnetwithimmunity needs 3 arguments (minimum) to be valid!");
+
+                    if (args[1] is not Vector2 cameraMagnetPosition)
+                        throw new ArgumentException("First argument for vfx.cameramagnetwithimmunity must be the camera focus position as a vector2");
+                    if (args[2] is not Vector2 cutsceneCenter)
+                        throw new ArgumentException("Second argument for vfx.cameramagnetwithimmunity must be the center of the cutscene happening (for the purposes of knowing if the player is in range of it)");
+                    if (args[3] is not float cameraMagnetImmunityRange)
+                    {
+                        if (args[3] is not int cameraMagnetImmunityRangeInt)
+                            throw new ArgumentException("Third argument for vfx.cameramagnetwithimmunity must be the range at which the camera focus happens");
+                        cameraMagnetImmunityRange = cameraMagnetImmunityRangeInt;
+                    }
+
+                    float cameraMagnetPriority = 1f;
+                    if (args.Length > 4)
+                    {
+                        if (args[4] is not float cameraMagnetPriorityOverride)
+                            throw new ArgumentException("Fourth argument for vfx.cameramagnetwithimmunity must be the priority of the camera refocus");
+                        cameraMagnetPriority = cameraMagnetPriorityOverride;
+                    }
+
+                    if (CameraManager.PanMagnet.SetMagnetPositionAndImmunityForEveryone(cameraMagnetPosition, cutsceneCenter, cameraMagnetImmunityRange, cameraMagnetPriority, FablesUtils.PolyInOutEasing, 4f))
+                        CameraManager.PanMagnet.PanProgress += 0.02f;
+                    return true;
+
+                case "vfx.toggleuivisibility":
+                    if (args.Length < 2)
+                        throw new ArgumentException("vfx.toggleUIVisibility needs at least 1 argument to be valid!");
+
+
+                    if (args[1] is not bool shouldShowUI)
+                        throw new ArgumentException("First argument for vfx.toggleUIVisibility must be wether or not the UI visibility should be set to ON or OFF");
+
+                    if (shouldShowUI)
+                        CameraManager.UnHideUI();
+                    else
+                    {
+                        int rubberbandSafety = 120;
+
+                        if (args.Length > 2)
+                        {
+                            if (args[2] is not int rubberbandSafetyOverride)
+                                throw new ArgumentException("Third argument for vfx.toggleUIVisibility must be the max duration for the UI disabling effect (automatically disabled after 2 seconds by default, for safety)");
+                            rubberbandSafety = rubberbandSafetyOverride;
+                        }
+                        CameraManager.HideUI(rubberbandSafety);
+                    }
                     return true;
 
                 case "world.wulfrumbunkerrect":

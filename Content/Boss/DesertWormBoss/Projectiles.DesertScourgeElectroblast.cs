@@ -142,7 +142,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             effect.Parameters["fresnelStrenght"].SetValue(7f + 7f * (float)Math.Pow(Completion, 4f));
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, effect, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, effect, Main.GameViewMatrix.TransformationMatrix);
 
             Main.spriteBatch.Draw(pebbleNoise, Projectile.Center - Main.screenPosition, null, Color.White, 0, pebbleNoise.Size() / 2f, (BlastRadius * 2) / (float)pebbleNoise.Width, SpriteEffects.None, 0f);
 

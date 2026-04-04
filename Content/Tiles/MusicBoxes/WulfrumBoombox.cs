@@ -55,7 +55,7 @@ namespace CalamityFables.Content.Tiles.MusicBox
             TileObjectData.addTile(Type);
             AddMapEntry(new Color(87, 92, 68), Language.GetText("ItemName.MusicBox"));
 
-            FablesGeneralSystemHooks.SwitchMusicBox += CustomToggle;
+            FablesGeneralSystemHooks.SwitchMusicBox.Add(Type, CustomToggle);
 
             RegisterItemDrop(ModContent.ItemType<WulfrumBoomboxItem>());
         }
@@ -64,6 +64,9 @@ namespace CalamityFables.Content.Tiles.MusicBox
         private bool CustomToggle(int i, int j)
         {
             Tile t = Main.tile[i, j];
+            if (t.TileType != Type)
+                return false;
+
             int left = i - ((t.TileFrameX / 16) % 3);
             int top = j - t.TileFrameY / 16;
 

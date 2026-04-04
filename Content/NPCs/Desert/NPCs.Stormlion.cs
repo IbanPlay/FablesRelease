@@ -655,7 +655,7 @@ namespace CalamityFables.Content.NPCs.Desert
             {
                 Vector2 offset = Main.rand.NextVector2CircularEdge(1f, 1f);
                 Vector2 dustPos = NPC.Center - Vector2.UnitY * 50f + offset * 20f;
-                Dust d = Dust.NewDustPerfect(dustPos, 206, offset * Main.rand.NextFloat(2f, 10f), 200, Color.White, Main.rand.NextFloat(0.7f, 1.4f));
+                Dust d = Dust.NewDustPerfect(dustPos, DustID.UnusedWhiteBluePurple, offset * Main.rand.NextFloat(2f, 10f), 200, Color.White, Main.rand.NextFloat(0.7f, 1.4f));
                 d.noLightEmittence = !Main.rand.NextBool(6);
                 d.noLight = true;
             }
@@ -666,7 +666,7 @@ namespace CalamityFables.Content.NPCs.Desert
                 Vector2 offset = Main.rand.NextVector2CircularEdge(1f, 1f);
                 Vector2 dustPos = NPC.Center - Vector2.UnitY * 50f + offset * 20f;
                 Vector2 dustVel = offset * Main.rand.NextFloat(4f, 8f) - Vector2.UnitY * 5f;
-                Dust d = Dust.NewDustPerfect(dustPos, 206, dustVel, 200, Color.White, Main.rand.NextFloat(1.3f, 2.4f));
+                Dust d = Dust.NewDustPerfect(dustPos, DustID.UnusedWhiteBluePurple, dustVel, 200, Color.White, Main.rand.NextFloat(1.3f, 2.4f));
                 d.noLight = true;
             }
 
@@ -823,7 +823,6 @@ namespace CalamityFables.Content.NPCs.Desert
                 Color glowColor = Color.Lerp(Color.DeepSkyBlue, Color.White, 0.5f + 0.5f * MathF.Sin(Main.GlobalTimeWrappedHourly * 8f));
                 spriteBatch.Draw(OutlineTexture.Value, NPC.Bottom + offset, NPC.frame, glowColor, NPC.rotation, origin, NPC.scale, flip, 0);
             }
-
 
             Texture2D bodyTex = TextureAssets.Npc[Type].Value;
             if (Electrified)

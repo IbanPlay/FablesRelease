@@ -189,7 +189,7 @@ namespace CalamityFables.Core
 
             DrawParticleBatch(sb, batchedAlphaBlendParticles, BlendState.AlphaBlend);
             DrawParticleBatch(sb, batchedNonPremultipliedParticles, BlendState.NonPremultiplied);
-            DrawParticleBatch(sb, batchedAdditiveBlendParticles, BlendState.Additive);
+            DrawParticleBatch(sb, batchedAdditiveBlendParticles, CustomBlendStates.AdditiveNoAlpha);
 
             Main.graphics.GraphicsDevice.BlendState = BlendState.AlphaBlend;
             batchedAlphaBlendParticles.Clear();

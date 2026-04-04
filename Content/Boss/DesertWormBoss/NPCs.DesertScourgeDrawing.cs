@@ -12,8 +12,13 @@
 
         #region Textures
         public override string Texture => AssetDirectory.DesertScourge + "DScourge_Head";
-        public Asset<Texture2D> LeftMandibleTexture;
-        public Asset<Texture2D> RightMandibleTexture;
+        public static Asset<Texture2D> LeftMandibleTexture;
+        public static Asset<Texture2D> RightMandibleTexture;
+
+        public static Asset<Texture2D> LeftMandibleBurntTexture;
+        public static Asset<Texture2D> RightMandibleBurntTexture;
+        public static Asset<Texture2D> BurntSkullTexture;
+
         public override string BossHeadTexture => AssetDirectory.DesertScourge + "DesertScourgeMap";
 
         public void LoadTextures()
@@ -116,6 +121,23 @@
             if (segmentDamage[segmentIndex] > 3)
                 segmentDamage[segmentIndex] = 3;
 
+            //The head takes artificial damage during the scarabeus fight
+            if (segmentIndex == 0 && FightingScarabeus)
+            {
+                float headDamage = segmentDamage[segmentIndex];
+                //Head won't ever go to the last durability state, for cinematic purposes
+                if (headDamage > 2)
+                    headDamage = 2;
+
+                float fightProgress = scarabFightManager.NPC.life / (float)scarabFightManager.NPC.lifeMax;
+                if (fightProgress < 0.66f && headDamage < 1)
+                    headDamage = 1;
+                if (fightProgress < 0.33f && headDamage < 2)
+                    headDamage = 2;
+
+                segmentDamage[0] = headDamage;
+            }
+
             //Recursion
             if (direction == 0)
             {
@@ -146,6 +168,9 @@
                 mandibleJerkiness = 0f;
             mandiblesOpenness = 0.1f * ((float)Math.Sin(Main.GlobalTimeWrappedHourly * 3f) * 0.5f + 0.5f);
 
+            if (FightingScarabeus && AIState is ActionState.ElectroLunge or ActionState.CutsceneDeath || SubState is ActionState.DuoFightReachingForScarabHugeLunge)
+                mandiblesOpenness = 0f;
+
             if (AIState == ActionState.CutsceneDeath || AIState == ActionState.CutsceneFightStart || AIState == ActionState.ElectroLunge)
                 return;
 
@@ -160,24 +185,44 @@
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
+            float bodyOpacity = 1f;
+            //Opacity fade when launched up from the duo fight's hugeeee swirl spin thingy
+            if (SubState == ActionState.DuoFightFlungUp)
+                bodyOpacity *= Utils.GetLerpValue(0, 7f, AttackTimer, true);
+
+            if (SubState == ActionState.DuoFightReachingForScarabShortHop && AttackTimer < STAT_DUOFIGHT_SHORT_HOP_TELEGRAPH_TIME)
+            {
+                bodyOpacity *= AttackTimer / STAT_DUOFIGHT_SHORT_HOP_TELEGRAPH_TIME;
+            }
+
             if (SubState != ActionState.CutsceneDeath_SegmentsBurn && SubState != ActionState.CutsceneDeath_ComedicPause)
             {
                 for (int i = segmentPositions.Length - 1; i > 0; i--)
                 {
                     GetSegmentTextureAndFrame(i, out Texture2D tex, out Rectangle frame);
-                    DrawSegment(spriteBatch, screenPos,  Lighting.GetColor(SegmentPosition(i).ToTileCoordinates() - new Point(0, 1)), i, tex, frame);
+                    DrawSegment(spriteBatch, screenPos,  Lighting.GetColor(SegmentPosition(i).ToTileCoordinates() - new Point(0, 1)) * bodyOpacity, i, tex, frame);
                 }
 
                 GetSegmentTextureAndFrame(0, out Texture2D headTex, out Rectangle headFrame);
-                DrawHead(spriteBatch, screenPos, drawColor, headTex, headFrame);
+                DrawHead(spriteBatch, screenPos, drawColor * bodyOpacity, headTex, headFrame);
             }
 
             else
                 DrawDyingScourge(spriteBatch, screenPos, drawColor);
 
+            //When fighting scarabeus, DS doesn't conjure the electro orb, instead if electrifies scarab itself
+            if (FightingScarabeus)
+                return false;
+
             //Electro orb
-            if ((SubState == ActionState.ElectroLunge_Jump || SubState == ActionState.ElectroLunge_Peek || SubState == ActionState.ElectroLunge_Backpedal) ||
-                (SubState == ActionState.CutsceneDeath_Jump || SubState == ActionState.CutsceneDeath_Peek || SubState == ActionState.CutsceneDeath_Backpedal || SubState == ActionState.CutsceneDeath_SegmentsBurn))
+            if (SubState == ActionState.ElectroLunge_Jump || 
+                SubState == ActionState.ElectroLunge_Peek || 
+                SubState == ActionState.ElectroLunge_Backpedal ||
+
+                SubState == ActionState.CutsceneDeath_Jump || 
+                SubState == ActionState.CutsceneDeath_Peek || 
+                SubState == ActionState.CutsceneDeath_Backpedal || 
+                SubState == ActionState.CutsceneDeath_SegmentsBurn)
             {
                 Vector2 idealPosition = NPC.Center + NPC.rotation.ToRotationVector2() * 88f;
                 float idealSize = 90f;
@@ -258,7 +303,17 @@
         }
 
         public void DrawHead(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, Texture2D tex, Rectangle frame)
-        {
+        {           
+            spriteBatch.Draw(tex, NPC.Center - screenPos, frame, drawColor, VisualRotation, frame.Size() / 2, NPC.scale, 0, 0);
+            //Draw glow on the head
+            DrawHeadGlow(spriteBatch, screenPos, drawColor, false);
+
+            if (FightingScarabeus && scarabFightManager.ScourgeGrabbedScarab)
+            {
+                Color scarabColor = Lighting.GetColor((NPC.Center + NPC.rotation.ToRotationVector2() * 80f).ToTileCoordinates());
+                scarabFightManager.DrawScarabeus(spriteBatch, screenPos, scarabColor);
+            }
+
             LeftMandibleTexture = LeftMandibleTexture ?? ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleL");
             RightMandibleTexture = RightMandibleTexture ?? ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleR");
 
@@ -273,51 +328,62 @@
             Vector2 mandibleLOrigin = new Vector2(31, 85);
             Vector2 mandibleROrigin = new Vector2(29, 85);
 
-
-            spriteBatch.Draw(tex, NPC.Center - screenPos, frame, drawColor, VisualRotation, frame.Size() / 2, NPC.scale, 0, 0);
-
-            Color mandibleLColor = Lighting.GetColor(mandibleLPosition.ToTileCoordinates());
-            Color mandibleRColor = Lighting.GetColor(mandibleRPosition.ToTileCoordinates());
+            Color mandibleLColor = Lighting.GetColor(mandibleLPosition.ToTileCoordinates()) * (drawColor.A / 255f);
+            Color mandibleRColor = Lighting.GetColor(mandibleRPosition.ToTileCoordinates()) * (drawColor.A / 255f);
 
             spriteBatch.Draw(leftMandible, mandibleLPosition - screenPos, mandibleFrame, mandibleLColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
             spriteBatch.Draw(rightMandible, mandibleRPosition - screenPos, mandibleFrame, mandibleRColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
 
-            if (AIState == ActionState.ElectroLunge && (int)SubState >= (int)ActionState.ElectroLunge_Peek)
-            {
-                Color glowColor = Color.RoyalBlue * 1.4f;
-                if (SubState == ActionState.ElectroLunge_Peek)
-                    glowColor *= AttackTimer;
-
-                Color eyesGlowColor = glowColor;
-                glowColor *= Utils.GetLerpValue(1f, 0.6f, drawColor.GetBrightness(), true);
-
-                DrawHeadGlow(spriteBatch, screenPos, glowColor, eyesGlowColor);
-            }
+            //Draw glow on mandibles
+            DrawHeadGlow(spriteBatch, screenPos, drawColor, true);
         }
 
-        public void DrawHeadGlow(SpriteBatch spriteBatch, Vector2 screenPos, Color glowColor, Color eyesGlowColor)
+        public void DrawHeadGlow(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, bool mandibleGlow = false)
         {
+            if ((AIState != ActionState.ElectroLunge || (int)SubState < (int)ActionState.ElectroLunge_Peek) && 
+                (!FightingScarabeus || SubState != ActionState.PreyBelch_Telegraph))
+                return;
+
+            Color glowColor = Color.RoyalBlue * 1.4f;
+            if (SubState == ActionState.ElectroLunge_Peek)
+                glowColor *= AttackTimer;
+
+            if (SubState == ActionState.PreyBelch_Telegraph)
+            {
+                glowColor = new Color(1f, 0.6f, 0.3f) * AttackTimer;
+            }
+
+            Color eyesGlowColor = glowColor;
+            glowColor *= Utils.GetLerpValue(1f, 0.6f, drawColor.GetBrightness(), true);
+
             glowColor.A = 0;
             eyesGlowColor.A = 0;
+            if (!mandibleGlow)
+            {
+                Texture2D ambientOcclusionGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_HeadGlowAO").Value;
+                Texture2D headGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_HeadGlow").Value;
 
-            Texture2D ambientOcclusionGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_HeadGlowAO").Value;
-            Texture2D headGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_HeadGlow").Value;
-            Texture2D leftGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleLGlow").Value;
-            Texture2D rightGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleRGlow").Value;
+                Rectangle headFrame = headGlow.Frame(1, 4, 0, (int)segmentDamage[0], 0, -2);
 
-            Vector2 mandibleLPosition = NPC.Center + new Vector2(-42, -19).RotatedBy(VisualRotation) * NPC.scale;
-            Vector2 mandibleRPosition = NPC.Center + new Vector2(42, -19).RotatedBy(VisualRotation) * NPC.scale;
+                spriteBatch.Draw(ambientOcclusionGlow, NPC.Center - screenPos, headFrame, eyesGlowColor, VisualRotation, headFrame.Size() / 2, NPC.scale, 0, 0);
+                spriteBatch.Draw(headGlow, NPC.Center - screenPos, headFrame, glowColor, VisualRotation, headFrame.Size() / 2, NPC.scale, 0, 0);
+            }
+            else
+            {
+                Texture2D leftGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleLGlow").Value;
+                Texture2D rightGlow = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleRGlow").Value;
 
-            Rectangle headFrame = headGlow.Frame(1, 4, 0, (int)segmentDamage[0], 0, -2);
-            Rectangle mandibleFrame = leftGlow.Frame(1, 4, 0, (int)segmentDamage[0], 0, -2);
+                Rectangle mandibleFrame = leftGlow.Frame(1, 4, 0, (int)segmentDamage[0], 0, -2);
 
-            Vector2 mandibleLOrigin = new Vector2(31, 85);
-            Vector2 mandibleROrigin = new Vector2(29, 85);
+                Vector2 mandibleLPosition = NPC.Center + new Vector2(-42, -19).RotatedBy(VisualRotation) * NPC.scale;
+                Vector2 mandibleRPosition = NPC.Center + new Vector2(42, -19).RotatedBy(VisualRotation) * NPC.scale;
 
-            spriteBatch.Draw(ambientOcclusionGlow, NPC.Center - screenPos, headFrame, eyesGlowColor, VisualRotation, headFrame.Size() / 2, NPC.scale, 0, 0);
-            spriteBatch.Draw(headGlow, NPC.Center - screenPos, headFrame, glowColor, VisualRotation, headFrame.Size() / 2, NPC.scale, 0, 0);
-            spriteBatch.Draw(leftGlow, mandibleLPosition - screenPos, mandibleFrame, glowColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
-            spriteBatch.Draw(rightGlow, mandibleRPosition - screenPos, mandibleFrame, glowColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
+                Vector2 mandibleLOrigin = new Vector2(31, 85);
+                Vector2 mandibleROrigin = new Vector2(29, 85);
+
+                spriteBatch.Draw(leftGlow, mandibleLPosition - screenPos, mandibleFrame, glowColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
+                spriteBatch.Draw(rightGlow, mandibleRPosition - screenPos, mandibleFrame, glowColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
+            }
         }
 
         public void DrawHeadWithNoMandibles(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, Texture2D tex, Rectangle frame)
@@ -327,9 +393,10 @@
 
         public void DrawMandiblesWithNoHead(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, Texture2D tex, Rectangle frame)
         {
+            float charredMandibleOpacity = DuoFightDeathAnimCharOpacity;
+
             LeftMandibleTexture = LeftMandibleTexture ?? ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleL");
             RightMandibleTexture = RightMandibleTexture ?? ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleR");
-
             Texture2D leftMandible = LeftMandibleTexture.Value;
             Texture2D rightMandible = RightMandibleTexture.Value;
 
@@ -344,8 +411,27 @@
             Color mandibleLColor = Lighting.GetColor(mandibleLPosition.ToTileCoordinates());
             Color mandibleRColor = Lighting.GetColor(mandibleRPosition.ToTileCoordinates());
 
-            spriteBatch.Draw(leftMandible, mandibleLPosition - screenPos, mandibleFrame, mandibleLColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
-            spriteBatch.Draw(rightMandible, mandibleRPosition - screenPos, mandibleFrame, mandibleRColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
+            if (charredMandibleOpacity < 1)
+            {
+                spriteBatch.Draw(leftMandible, mandibleLPosition - screenPos, mandibleFrame, mandibleLColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
+                spriteBatch.Draw(rightMandible, mandibleRPosition - screenPos, mandibleFrame, mandibleRColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
+            }
+
+            //Draw the burning mandibles ontop of the regular ones
+            if (charredMandibleOpacity > 0)
+            {
+                LeftMandibleBurntTexture ??= ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleLBurnt");
+                RightMandibleBurntTexture ??= ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "DScourge_MandibleRBurnt");
+                leftMandible = LeftMandibleBurntTexture.Value;
+                rightMandible = RightMandibleBurntTexture.Value;
+                mandibleFrame = leftMandible.Frame();
+
+                mandibleLColor *= charredMandibleOpacity;
+                mandibleRColor *= charredMandibleOpacity;
+
+                spriteBatch.Draw(leftMandible, mandibleLPosition - screenPos, mandibleFrame, mandibleLColor, VisualRotation - MandiblesOpenness, mandibleLOrigin, NPC.scale, 0, 0);
+                spriteBatch.Draw(rightMandible, mandibleRPosition - screenPos, mandibleFrame, mandibleRColor, VisualRotation + MandiblesOpenness, mandibleROrigin, NPC.scale, 0, 0);
+            }
         }
 
 
@@ -391,7 +477,7 @@
             effect.Parameters["coreFadeRadius"].SetValue(0.2f);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, effect, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, effect, Main.GameViewMatrix.TransformationMatrix);
 
             Main.spriteBatch.Draw(pebbleNoise, position - screenPos, null, Color.White, 0, pebbleNoise.Size() / 2f, size / (float)pebbleNoise.Width, SpriteEffects.None, 0f);
 

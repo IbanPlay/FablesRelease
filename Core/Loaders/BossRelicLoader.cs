@@ -9,14 +9,14 @@ namespace CalamityFables.Core
     {
         public static Mod Mod => CalamityFables.Instance;
 
-        public static int LoadBossRelic(string bossName, string bossDisplayName, string texturePath)
+        public static int LoadBossRelic(string bossName, string bossDisplayName, string texturePath, bool bigRelic = false)
         {
             //Load the relic item but cache it first
             AutoloadedBossRelicItem relicItem = new AutoloadedBossRelicItem(bossName, bossDisplayName, texturePath);
             Mod.AddContent(relicItem);
 
             //Load the tile using the item's tile type
-            AutoloadedBossRelic relicTile = new AutoloadedBossRelic(bossName, relicItem.Type, texturePath);
+            AutoloadedBossRelic relicTile = new AutoloadedBossRelic(bossName, relicItem.Type, texturePath, bigRelic);
             Mod.AddContent(relicTile);
 
             //Set the relic item's type to be the one of the relic tile (so it can properly place it)
@@ -30,22 +30,23 @@ namespace CalamityFables.Core
     [Autoload(false)]
     public class AutoloadedBossRelic : ModTile, ICustomLayerTile
     {
-        public const int FrameWidth = 18 * 3;
-        public const int FrameHeight = 18 * 4;
-        public override string Texture => AssetDirectory.Tiles + "RelicPedestal";
+        public int FrameHeight => PlatinumRelic ? 18 * 5 : 18 * 4;
+        public override string Texture => AssetDirectory.Tiles + (PlatinumRelic ? "PlatinumRelicPedestal" : "RelicPedestal");
         public override string Name => InternalName != "" ? InternalName : base.Name;
 
         public string InternalName;
         protected readonly int ItemType;
         protected readonly string TexturePath;
+        private readonly bool PlatinumRelic;
 
         internal static Dictionary<int, Asset<Texture2D>> RelicAssets;
 
-        public AutoloadedBossRelic(string NPCname, int dropType, string path = null)
+        public AutoloadedBossRelic(string NPCname, int dropType, string path = null, bool platinum = false)
         {
             InternalName = NPCname + "RelicTile";
             ItemType = dropType;
             TexturePath = path;
+            PlatinumRelic = platinum;
         }
 
         public override void SetStaticDefaults()
@@ -55,6 +56,17 @@ namespace CalamityFables.Core
             TileID.Sets.InteractibleByNPCs[Type] = true; // Town NPCs will palm their hand at this tile
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style3x4); // Relics are 3x4
+
+            //Special 5x5 platinum relics
+            if (PlatinumRelic)
+            {
+                TileObjectData.newTile.Origin = new Point16(2, 4);
+                TileObjectData.newTile.Width = 5;
+                TileObjectData.newTile.Height = 5;
+                TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
+                TileObjectData.newTile.CoordinateHeights = new int[5] { 16, 16, 16, 16, 16 };
+            }
+
             TileObjectData.newTile.LavaDeath = false; // Does not break when lava touches it
             TileObjectData.newTile.DrawYOffset = 2; // So the tile sinks into the ground
             TileObjectData.newTile.Direction = TileObjectDirection.PlaceLeft; // Player faces to the left
@@ -71,14 +83,14 @@ namespace CalamityFables.Core
 
             // Register map name and color
             // "MapObject.Relic" refers to the translation key for the vanilla "Relic" text
-            AddMapEntry(new Color(233, 207, 94), Language.GetText("MapObject.Relic"));
+            AddMapEntry(PlatinumRelic ? new Color(172, 186, 211) :  new Color(233, 207, 94), Language.GetText("MapObject.Relic"));
         }
 
         public override bool CreateDust(int i, int j, ref int type) => false;
 
         public override void DrawEffects(int i, int j, SpriteBatch spriteBatch, ref TileDrawInfo drawData)
         {
-            if (drawData.tileFrameX % FrameWidth == 0 && drawData.tileFrameY % FrameHeight == 0)
+            if (drawData.tileFrameX == 0 && drawData.tileFrameY % FrameHeight == 0)
                 ExtraTileRenderLayers.AddSpecialDrawingPoint(i, j, TileDrawLayer.PostDrawTiles, true);
         }
 
@@ -108,11 +120,11 @@ namespace CalamityFables.Core
             // Get the initial draw parameters
             Texture2D texture = GetRelicTexture().Value;
 
-            int frameY = tile.TileFrameX / FrameWidth; // Picks the frame on the sheet based on the placeStyle of the item
+            int frameY = tile.TileFrameX; // Picks the frame on the sheet based on the placeStyle of the item
             Rectangle frame = texture.Frame(1, 1, 0, frameY);
-
             Vector2 origin = frame.Size() / 2f;
-            Vector2 worldPos = p.ToWorldCoordinates(24f, 64f);
+
+            Vector2 worldPos = PlatinumRelic ? p.ToWorldCoordinates(40f, 80f) : p.ToWorldCoordinates(24f, 64f);
 
             Color color = Lighting.GetColor(p.X, p.Y);
 
@@ -121,7 +133,7 @@ namespace CalamityFables.Core
 
             // Some math magic to make it smoothly move up and down over time
             float offset = (float)Math.Sin(Main.GlobalTimeWrappedHourly * (float)(Math.PI * 2f) / 5f);
-            Vector2 drawPos = worldPos - Main.screenPosition + new Vector2(0f, -40f) + new Vector2(0f, offset * 4f);
+            Vector2 drawPos = worldPos - Main.screenPosition - Vector2.UnitY * (PlatinumRelic ? 56 : 40) + new Vector2(0f, offset * 4f);
 
             // Draw the main texture
             spriteBatch.Draw(texture, drawPos, frame, color, 0f, origin, 1f, effects, 0f);

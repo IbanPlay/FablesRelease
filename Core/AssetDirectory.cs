@@ -323,7 +323,23 @@ namespace CalamityFables.Core
                     return bloomCircleTransparent;
                 }
             }
+
+
+            private static Asset<Texture2D> invisible;
+            /// <summary>
+            /// Bloom circle with a transparent background so it works with nonpremultiplied blend
+            /// </summary>
+            public static Asset<Texture2D> InvisibleTexture
+            {
+                get
+                {
+                    invisible ??= ModContent.Request<Texture2D>(Invisible);
+                    return invisible;
+                }
+            }
         }
+
+
 
         public static class NoiseTextures
         {

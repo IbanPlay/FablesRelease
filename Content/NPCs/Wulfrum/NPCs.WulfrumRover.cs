@@ -596,7 +596,7 @@ namespace CalamityFables.Content.NPCs.Wulfrum
             shieldEffect.Parameters["spriteResolution"].SetValue(scale * noiseTex.Size() * 0.5f);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, shieldEffect, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, shieldEffect, Main.GameViewMatrix.TransformationMatrix);
 
             Main.spriteBatch.Draw(noiseTex, NPC.Center + gfxOffY - screenPos, null, drawColor, 0, noiseTex.Size() / 2f, scale, SpriteEffects.None, 0f);
 

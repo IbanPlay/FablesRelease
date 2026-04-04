@@ -30,6 +30,8 @@
 
             public static readonly SoundStyle LouderItem7 = new("CalamityFables/Sounds/LouderItem7");
 
+            public static readonly SoundStyle ThunderStrike = new("CalamityFables/Sounds/ThunderStrike");
+
 
             public static readonly SoundStyle LooneyBlink1 = new("CalamityFables/Sounds/Blink1") { MaxInstances = 0 };
             public static readonly SoundStyle LooneyBlink2 = new("CalamityFables/Sounds/Blink2") { MaxInstances = 0 };

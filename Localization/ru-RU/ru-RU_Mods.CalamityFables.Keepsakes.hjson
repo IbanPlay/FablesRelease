@@ -1,4 +1,4 @@
-// ObtentionMessage: "New Keepsake obtained: "
+ObtentionMessage: "Получен новый трофей: "
 
 Names: {
 	NautilusPendant: Королевский кулон
@@ -6,8 +6,8 @@ Names: {
 }
 
 Descriptions: {
-	NautilusPendant: Вручается членам Королевской Эскадры «Ремора».
-	Test: Тест тест откладка привет
+	NautilusPendant: Вручается членам Королевской Эскадры «Ремора»
+	Test: Test test debug hello
 }
 
 NameColors: {

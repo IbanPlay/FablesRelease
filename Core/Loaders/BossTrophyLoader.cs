@@ -1,4 +1,5 @@
-﻿using Terraria.Localization;
+﻿using Terraria.DataStructures;
+using Terraria.Localization;
 using Terraria.ObjectData;
 
 namespace CalamityFables.Core
@@ -7,14 +8,14 @@ namespace CalamityFables.Core
     {
         public static Mod Mod => CalamityFables.Instance;
 
-        public static int LoadBossTrophy(string bossName, string bossDisplayName, string texturePath)
+        public static int LoadBossTrophy(string bossName, string bossDisplayName, string texturePath, bool bigTrophy = false)
         {
             //Load the relic item but cache it first
             AutoloadedBossTrophyItem trophyItem = new AutoloadedBossTrophyItem(bossName, bossDisplayName, texturePath);
             Mod.AddContent(trophyItem);
 
             //Load the tile using the item's tile type
-            AutoloadedBossTrophy trophyTile = new AutoloadedBossTrophy(bossName, trophyItem.Type, texturePath);
+            AutoloadedBossTrophy trophyTile = new AutoloadedBossTrophy(bossName, trophyItem.Type, texturePath, bigTrophy);
             Mod.AddContent(trophyTile);
 
             //Set the relic item's type to be the one of the relic tile (so it can properly place it)
@@ -34,13 +35,14 @@ namespace CalamityFables.Core
         public string InternalName;
         protected readonly int ItemType;
         protected readonly string TexturePath;
+        protected readonly bool BigTrophy;
 
-
-        public AutoloadedBossTrophy(string NPCname, int dropType, string path = null)
+        public AutoloadedBossTrophy(string NPCname, int dropType, string path = null, bool bigTrophy = false)
         {
             InternalName = NPCname + "TrophyTile";
             ItemType = dropType;
             TexturePath = path;
+            BigTrophy = bigTrophy;
         }
 
         public override void SetStaticDefaults()
@@ -50,8 +52,20 @@ namespace CalamityFables.Core
             TileID.Sets.FramesOnKillWall[Type] = true;
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style3x3Wall);
-            TileObjectData.addTile(Type);
 
+            if (BigTrophy)
+            {
+                TileObjectData.newTile.Width = 4;
+                TileObjectData.newTile.Height = 4;
+                TileObjectData.newTile.CoordinateHeights = new int[4] {
+                    16,
+                    16,
+                    16,
+                    16
+                };
+            }
+
+            TileObjectData.addTile(Type);
             AddMapEntry(new Color(120, 85, 60), Language.GetText("MapObject.Trophy"));
             DustType = 7;
         }

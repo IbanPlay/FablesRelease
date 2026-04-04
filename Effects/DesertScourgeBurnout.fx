@@ -39,7 +39,7 @@ float invlerp(float from, float to, float value)
     return clamp((value - from) / (to - from), 0.0, 1.0);
 }
 
-float4 PixelShaderFunction(float2 uv : TEXCOORD0) : COLOR0
+float4 PixelShaderFunction(float2 uv : TEXCOORD0, float4 vertexColor : COLOR0 ) : COLOR0
 {
     float4 color = tex2D(samplerTex, uv);
     
@@ -80,7 +80,7 @@ float4 PixelShaderFunction(float2 uv : TEXCOORD0) : COLOR0
     color.xyz *= lightColor;
     
     //color.a *= (1 - correctedGradient);
-    return color * color.a * cropMask;
+    return color * color.a * cropMask * vertexColor;
 }
 
 technique Technique1

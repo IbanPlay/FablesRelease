@@ -9,14 +9,14 @@ WulfrumBastionDurability: Запас прочности вульфрумовой
 WulfrumRoverDriveDurability: Запас прочности защитной матрицы
 WulfrumRoverDriveRecharge: Перезарядка защитной матрицы
 ShroomHookpointTimer: Срок действия мицелиевого карабина
-// SyringeReload: Syringe Reload
-// EncasedHits: Ice Block Durability
-// EncasedCooldown: Ice Block Cooldown
+SyringeReload: Перезарядка шприцов
+EncasedHits: Запас прочности кубика льда
+EncasedCooldown: Перезарядка кубика льда
 
 SettingOption: {
 	Label: "Стиль панели перезарядки: "
-	Fancy: причудливый
-	Square: квадратный
-	Compact: компактный
-	Disabled: скрыта
+	Fancy: Причудливый
+	Square: Квадратный
+	Compact: Компактный
+	Disabled: Скрыта
 }

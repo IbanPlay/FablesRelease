@@ -152,13 +152,25 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             // Tipper effects, can only trigger once per swing
-            // Ignores multihit penalty, increases knockback, and spawns a slimeling
+            if (BigSlap(target))
+            {
+                // Increase knockback by modifier
+                modifiers.Knockback *= SludgeSlap.SLAP_KNOCKBACK_MULT;
+            }
+            else
+            {
+                // Multihit damage penalty, like vanilla whips
+                // Done in a weird way so slaps will always do full damage
+                modifiers.SourceDamage *= (float)Math.Pow(1 - SludgeSlap.MULTIHIT_PENALTY, Projectile.numHits - TipStrikes);
+            }
+        }
+
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            // Tipper effects, can only trigger once per swing
             if (BigSlap(target))
             {
                 TipStrikes++;
-
-                // Increase knockback by modifier
-                modifiers.Knockback *= SludgeSlap.SLAP_KNOCKBACK_MULT;
 
                 // Summon slimeling
                 if (Main.rand.NextFloat() < SludgeSlap.TIP_STRIKE_SLIMELING_CHANCE && target.CanBeChasedBy() && Owner.ownedProjectileCounts[SludgeSlapNPCDebuff.SlimelingType] < SludgeSlap.SLIMELING_CAP)
@@ -174,13 +186,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
                 SoundEngine.PlaySound(SludgeSlap.SludgeSlapClap, EndPoint);
                 SpawnSlapParticles(EndPoint, Projectile.velocity);
-                new SlapParticlesPacket(Projectile).Send();
-            }
-            else
-            {
-                // Multihit damage penalty, like vanilla whips
-                // Done in a weird way so slaps will always do full damage
-                modifiers.SourceDamage *= (float)Math.Pow(1 - SludgeSlap.MULTIHIT_PENALTY, Projectile.numHits - TipStrikes);
+                new SlapParticlesPacket(Projectile).Send(runLocally: false);
             }
 
             // Add debuff, but only to 1 target
@@ -445,22 +451,28 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
     }
 
     [Serializable]
-    public class SlapParticlesPacket(Projectile projectile) : Module
+    public class SlapParticlesPacket : Module
     {
-        public byte WhoAmI = (byte)Main.myPlayer;
-        public byte Identity = (byte)projectile.identity;
+        public byte Owner;
+        public byte Identity;
+
+        public SlapParticlesPacket(Projectile projectile)
+        {
+            Owner = (byte)projectile.owner;
+            Identity = (byte)projectile.identity;
+        }
 
         protected override void Receive()
         {
-            if (Main.netMode == NetmodeID.Server)
-                Send(-1, WhoAmI, false);
-            else
-                foreach (Projectile projectile in Main.ActiveProjectiles)
-                    if (projectile.identity == Identity && projectile.ModProjectile is SludgeSlapProjectile sludgeSlap)
-                    {
-                        SoundEngine.PlaySound(SludgeSlap.SludgeSlapClap, sludgeSlap.EndPoint);
-                        SludgeSlapProjectile.SpawnSlapParticles(sludgeSlap.EndPoint, projectile.velocity);
-                    }
+            foreach (Projectile projectile in Main.ActiveProjectiles)
+                if (projectile.owner == Owner && projectile.identity == Identity && projectile.ModProjectile is SludgeSlapProjectile sludgeSlap)
+                {
+                    SoundEngine.PlaySound(SludgeSlap.SludgeSlapClap, sludgeSlap.EndPoint);
+                    SludgeSlapProjectile.SpawnSlapParticles(sludgeSlap.EndPoint, projectile.velocity);
+                }
+
+            if (Main.dedServ)
+                Send(-1, Sender, false);          
         }
     }
 
@@ -1047,7 +1059,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
         public void DrawPixelated(SpriteBatch spriteBatch)
         {
-            if (Trail is null || Cache.Count < 2)
+            if (Trail is null || Cache is null || Cache.Count < 2)
                 return;
 
             GoopTexture ??= ModContent.Request<Texture2D>(AssetDirectory.EarlyGameMisc + "GoopTextureMap");

@@ -8,6 +8,11 @@ DesertScourge: {
 	Title: Cáscara Insasiable
 }
 
+ScourgeVsScarab: {
+	// Name: Scourge VS Scarab
+	// Title: Serpent Devouring The Sun
+}
+
 Crabulon: {
 	Name: Crabulón
 	Title: Carcasa Embargada

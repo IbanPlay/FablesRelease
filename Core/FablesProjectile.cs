@@ -9,6 +9,7 @@ namespace CalamityFables.Core
     {
         public override bool InstancePerEntity => true;
 
+        public Dictionary<string, bool> MiscFlags = [];
         public Dictionary<Type, CustomGlobalData> MiscData = [];
 
         private static Dictionary<Type, ushort> MiscDataSync_TypeToNetID = [];
@@ -174,6 +175,8 @@ namespace CalamityFables.Core
 
         private void ResetEffects()
         {
+            foreach (string key in MiscFlags.Keys)
+                MiscFlags[key] = false;
             foreach (var data in MiscData)
                 data.Value.Reset();
         }
@@ -566,6 +569,24 @@ namespace CalamityFables.Helpers
         #region FablesProjectile Helpers
 
         /// <summary>
+        /// Writes a temporary boolean flag to this projectile, which gets reset on ResetEffects. Use <see cref="GetProjectileFlag(Projectile, string)"/> to retrieve the status of the flag.
+        /// </summary>
+        public static void SetProjectileFlag(this Projectile projectile, string flagKey)
+        {
+            projectile.GetGlobalProjectile<FablesProjectile>().MiscFlags[flagKey] = true;
+        }
+
+        /// <summary>
+        /// Reads if the projectile possesses the temporary flag set in <see cref="SetProjectileFlag(Projectile, string)"/>.
+        /// </summary>
+        public static bool GetProjectileFlag(this Projectile projectile, string flagKey)
+        {
+            if (projectile.GetGlobalProjectile<FablesProjectile>().MiscFlags.TryGetValue(flagKey, out bool flag))
+                return flag;
+            return false;
+        }
+
+        /// <summary>
         /// Writes custom data in the form of an object to this projectile. <br/>
         /// This data doesn't get cleared in Pre-AI, but you can override <see cref="CustomGlobalData.Reset"/> to reset values. <br/>
         /// Can be read back with <see cref="GetProjectileData{T}(Projectile, out T)"/>
@@ -612,9 +633,9 @@ namespace CalamityFables.Helpers
         /// <param name="checkLineOfSight"></param>
         /// <param name="validTargetFunc"></param>
         /// <returns></returns>
-        public static NPC FindTarget(this Projectile projectile, float maxRange, bool checkLineOfSight = false, ValidTargetDelegate validTargetFunc = null)
+        public static NPC FindTarget(this Projectile projectile, float maxRange, bool checkLineOfSight = false, ValidTargetDelegate validTargetFunc = null, bool useMinionAttackTarget = false)
         {
-            List<NPC> targets = projectile.FindTargets(maxRange, 1, checkLineOfSight, validTargetFunc);
+            List<NPC> targets = projectile.FindTargets(maxRange, 1, checkLineOfSight, validTargetFunc, useMinionAttackTarget);
 
             // Must return null if no targets where found
             return targets.Count > 0 ? targets.First() : null;
@@ -631,7 +652,7 @@ namespace CalamityFables.Helpers
         /// <param name="checkLineOfSight"></param>
         /// <param name="validTargetFunc"></param>
         /// <returns></returns>
-        public static List<NPC> FindTargets(this Projectile projectile, float maxRange, int targets = 1, bool checkLineOfSight = false, ValidTargetDelegate validTargetFunc = null)
+        public static List<NPC> FindTargets(this Projectile projectile, float maxRange, int targets = 1, bool checkLineOfSight = false, ValidTargetDelegate validTargetFunc = null, bool useMinionAttackTarget = false)
         {
             List<NPC> nearbyEnemies = [];
             List<NPC> targetList = [];
@@ -646,19 +667,26 @@ namespace CalamityFables.Helpers
 
             if (nearbyEnemies.Count > 0)
             {
-                int targetCount = 0;
-
                 // Re-order targets by closest first
                 nearbyEnemies = [.. nearbyEnemies.OrderBy(target => target.DistanceSQ(projectile.Center))];
+
+                // If enabled, add minion attack target as first target
+                if (useMinionAttackTarget) {
+                    if (projectile.TryGetOwner(out var owner) && owner.HasMinionAttackTargetNPC)
+                    {
+                        var target = nearbyEnemies.FirstOrDefault(target => target.whoAmI == owner.MinionAttackTargetNPC);
+                        if (target != null)
+                            targetList.Add(target);
+                    }
+                }
 
                 // Add first few targets to the output list
                 foreach (NPC target in nearbyEnemies)
                 {
-                    if (targets > 0 && targetCount >= targets)
+                    if (targets > 0 && targetList.Count >= targets)
                         break;
 
                     targetList.Add(target);
-                    targetCount++;
                 }
             }
 
@@ -739,19 +767,13 @@ namespace CalamityFables.Helpers
             return targetList;
         }
 
-        /// <summary>
-        /// Gets the owner player of this projectile.
-        /// </summary>
-        /// <param name="projectile"></param>
-        /// <returns></returns>
-        public static Player GetOwner(this Projectile projectile) => Main.player[projectile.owner];
-
         public static int PerTypeMinionPos(this Projectile projectile)
         {
             if (FablesProjectile.minionPosPerTypeILEditBroke)
                 return projectile.minionPos;
             return FablesProjectile.minionPosPerType[projectile.whoAmI];
         }
+
         #endregion
     }
 }

@@ -34,8 +34,6 @@ namespace CalamityFables.Content.Tiles.MusicBox
 
         public override void Load()
         {
-            FablesGeneralSystemHooks.SwitchMusicBox += ThreeStateMusicBox;
-
             if (!Main.dedServ)
             {
                 Glowmask = ModContent.Request<Texture2D>(Texture + "_Glow");
@@ -53,6 +51,7 @@ namespace CalamityFables.Content.Tiles.MusicBox
             Main.tileObsidianKill[Type] = true;
             TileID.Sets.HasOutlines[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;
+            FablesGeneralSystemHooks.SwitchMusicBox.Add(Type, ThreeStateMusicBox);
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
             TileObjectData.newTile.Origin = new Point16(0, 1);

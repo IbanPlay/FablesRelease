@@ -279,7 +279,7 @@ namespace CalamityFables.Content.Items.Wulfrum
             tileEffect.Parameters["verticalScanLinesIndex"].SetValue(4);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, tileEffect, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, tileEffect, Main.GameViewMatrix.TransformationMatrix);
 
             foreach (Point pos in SelectedTiles.Keys)
             {

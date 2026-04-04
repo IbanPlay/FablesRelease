@@ -22,7 +22,7 @@ Mods: {
 			WulfrumAcrobaticsPackPoster.MapEntry: Постер
 			WulfrumBathtub.MapEntry: Ванна
 			WulfrumBed.MapEntry: Кровать
-			WulfrumBulkContainer.MapEntry: Контейнер
+			WulfrumBulkContainer.MapEntry: "{$Items.WulfrumBulkContainerItem.DisplayName}"
 			WulfrumBulkDoorClosed.MapEntry: Грузовая дверь
 			WulfrumBulkDoorOpen.MapEntry: Грузовая дверь
 			WulfrumCanister.MapEntry: Канистра
@@ -34,12 +34,12 @@ Mods: {
 			WulfrumDoorClosed.MapEntry: Дверь
 			WulfrumDoorOpen.MapEntry: Дверь
 			WulfrumFidgetPoster.MapEntry: Постер
-			WulfrumFridge.MapEntry: Холодильник
+			WulfrumFridge.MapEntry: "{$Items.WulfrumFridgeItem.DisplayName}"
 			WulfrumGrapplerPoster.MapEntry: Постер
 			WulfrumGyratorPoster.MapEntry: Постер
 			WulfrumHatchClosed.MapEntry: Люк
 			WulfrumHatchOpen.MapEntry: Люк
-			WulfrumLocker.MapEntry: Подвесной шкафчик
+			WulfrumLocker.MapEntry: "{$Items.WulfrumLockerItem.DisplayName}"
 			WulfrumMagnetizerPoster.MapEntry: Постер
 			WulfrumModularChair.MapEntry: Модульное кресло
 			WulfrumMortarPoster.MapEntry: Постер
@@ -57,14 +57,14 @@ Mods: {
 			WulfrumWashingMachinePoster.MapEntry: Постер
 			WulfrumWideComputer.MapEntry: Компьютер
 			WulfrumWorkbench.MapEntry: Верстак
-			WulfrumWorkshop.MapEntry: Мастерская
+			WulfrumWorkshop.MapEntry: "{$Items.WulfrumWorkshopItem.DisplayName}"
 			Wulfrum1x1Piles.MapEntry: Металлолом
 			Wulfrum1x1PilesEcho.MapEntry: Металлолом
 			Wulfrum3x2Piles.MapEntry: Металлолом
 			Wulfrum3x2PilesEcho.MapEntry: Металлолом
 			WulfrumChestLocked.MapEntry: Закрытый сундук
 			WulfrumLandfill.MapEntry: Груда металлолома
-			WulfrumLure.MapEntry: Вульфрумовый маячок
+			WulfrumLure.MapEntry: "{$Items.WulfrumLureItem.DisplayName}"
 			WulfrumPipes.MapEntry: Труба
 			WulfrumRotorLandfill.MapEntry: Груда металлолома
 			WulfrumSmokingPipes.MapEntry: Труба
@@ -75,15 +75,15 @@ Mods: {
 			WulfrumBigRotorLandfill.MapEntry: Груда металлолома
 			DustyCrates.MapEntry: Ящик
 			DustyCratesEcho.MapEntry: Ящик
-			TripodTorchTile.MapEntry: Факел
+			TripodTorchTile.MapEntry: "{$Items.TripodTorch.DisplayName}"
 			BrokenDummy.MapEntry: Манекен
 			BrokenDummyEcho.MapEntry: Манекен
 			SandstoneCampfireTile.MapEntry: Костёр
 			SandyTentTile.MapEntry: Палатка
 			MakeshiftStoolTile.MapEntry: Табуретка
 			DesertBrazierTile.MapEntry: Жаровня
-			DesertBrickPillarTile.MapEntry: Колонна из песчаного кирпича
-			SandstonePillarTile.MapEntry: Колонна из песчаника
+			DesertBrickPillarTile.MapEntry: "{$Items.DesertBrickPillar.DisplayName}"
+			SandstonePillarTile.MapEntry: "{$Items.SandstonePillar.DisplayName}"
 			ShatteredTabletPaintingTile.MapEntry: Скрижаль
 			DustyBricks.MapEntry: Пыльный кирпич
 			GrimyGrate.MapEntry: Грязная решётка
@@ -100,25 +100,30 @@ Mods: {
 			BunkerLongTableRubbleEcho.MapEntry: Большой стол
 			BunkerTableRubble.MapEntry: Стол
 			BunkerTableRubbleEcho.MapEntry: Стол
-			BunkerWorkshopRubble.MapEntry: Мастерская
-			BunkerWorkshopRubbleEcho.MapEntry: Мастерская
-			BunkerWorkshop.MapEntry: Мастерская
-			WulfrumVault.MapEntry: Хранилище
+			BunkerWorkshopRubble.MapEntry: Бункерная мастерская
+			BunkerWorkshopRubbleEcho.MapEntry: Бункерная мастерская
+			BunkerWorkshop.MapEntry: Бункерная мастерская
+			WulfrumVault.MapEntry: "{$Items.WulfrumVaultItem.DisplayName}"
 			WulfrumVaultLocked.MapEntry: Закрытое хранилище
 			WulfrumDeskLamp.MapEntry: Настольная лампа
 			WulfrumLamppost.MapEntry: Фонарь
-			// SandstormSpriteBanner.MapEntry: Banner
-			// SpelunkerScarabBanner.MapEntry: Banner
-			// BlizzardSpriteBanner.MapEntry: Banner
+			SandstormSpriteBanner.MapEntry: Знамя
+			SpelunkerScarabBanner.MapEntry: Знамя
+			BlizzardSpriteBanner.MapEntry: Знамя
 		}
 
-		Conditions.InNautilusChamber: Можно найти в запечатанной пещере
+		Conditions.InNautilusChamber: В запечатанной пещере
 
 		Compat: {
 			BossChecklist: {
 				DesertScourge: {
 					SpawnInfo: Выманите его из песков пустыни при помощи [i:{0}][i:{1}][i:{2}] личинок — его любимого лакомства.
 					Despawn: Пустынный бич вновь зарывается глубоко в пески пустыни...
+				}
+
+				ScourgeVsScarab: {
+					// SpawnInfo: Offer a [i:{0}][i:{1}][i:{2}] stormlion grub on an [i:{3}] Ancient Altar.
+					// Despawn: The rampaging beasts continue their fight without you...
 				}
 
 				Crabulon: {
@@ -158,8 +163,8 @@ Mods: {
 			ManaMushroom.DisplayName: Мана-гриб
 			MushSlingshot.DisplayName: Грибной крюк
 			OvergrownClawProjectile.DisplayName: Клешня
-			OvergrownClawSlamHitbox.DisplayName: Землятрясение
-			SerratedMyceliumHook.DisplayName: Колючая нить
+			OvergrownClawSlamHitbox.DisplayName: Землетрясения
+			SerratedMyceliumHook.DisplayName: Цепкая нить
 			SporePodSplort.DisplayName: Брызг
 			SporethrowerJet.DisplayName: Споры
 			SyringeGunDart.DisplayName: Шприц
@@ -168,32 +173,32 @@ Mods: {
 			PeculiarPotTarRing.DisplayName: Смола
 			PeculiarPotTarTrail.DisplayName: Смола
 			AmpstringArrow.DisplayName: Токопроводящая стрела
-			AmpstringNeedle.DisplayName: Токопроводящая игла
-			CarrionDetonatorMeatBlast.DisplayName: Мясовзрыв
+			AmpstringNeedle.DisplayName: Токопроводящее жвало
+			CarrionDetonatorMeatBlast.DisplayName: Мясной взрыв
 			CarrionDetonatorMeatChunk.DisplayName: Мясной шар
 			CarrionDetonatorWindWave.DisplayName: Ветряной разрез
-			MiniElectroblast.DisplayName: КРУТЕЦКИЙ ВЗРЫВ
+			MiniElectroblast.DisplayName: Электровзрыв
 			RegurgitatedBuff.DisplayName: Отрыгнутая еда
-			StormlionWhipProjectile.DisplayName: Хлыст штормового льва
-			TinyScourgePet.DisplayName: Крошка бич
-			TornElectrosacBall.DisplayName: ШЕДЕВРОМЯЧ
+			StormlionWhipProjectile.DisplayName: "{$Items.StormlionWhip.DisplayName}"
+			TinyScourgePet.DisplayName: "{$Buffs.TinyScourgePetBuff.DisplayName}"
+			TornElectrosacBall.DisplayName: "{$Items.TornElectrosac.DisplayName}"
 			AcidExplosion.DisplayName: Кислотный взрыв
 			BouncyDartProj.DisplayName: Отскакивающий дротик
 			BrambleMinion.DisplayName: Перекати-поле
-			BundleOfCaltropsProjectile.DisplayName: Мешок с рогульками
+			BundleOfCaltropsProjectile.DisplayName: "{$Items.BundleOfCaltrops.DisplayName}"
 			Caltrop.DisplayName: Рогулька
-			CloudInAMaceProjectile.DisplayName: Облако в булаве
-			CloudySpikeBallProjectile.DisplayName: Шипастый облачный шар
+			CloudInAMaceProjectile.DisplayName: "{$Items.CloudInAMace.DisplayName}"
+			CloudySpikeBallProjectile.DisplayName: "{$Items.CloudySpikeBall.DisplayName}"
 			CrackshotBlast.DisplayName: Взрыв
 			CrackshotCoin.DisplayName: Монета
 			DesertScourgeLightningStrike.DisplayName: Удар грома
 			EyetoothMincedMeat.DisplayName: Мясной шарф
-			EyetoothRipperProjectile.DisplayName: Зубоглаз-потрошитель
+			EyetoothRipperProjectile.DisplayName: "{$Items.EyetoothRipper.DisplayName}"
 			FanaticalMaskGlobule.DisplayName: Тромбоцит
-			FanaticalMaskProjectile.DisplayName: Маска фанатика
+			FanaticalMaskProjectile.DisplayName: "{$Items.FanaticalMask.DisplayName}"
 			FanaticalMaskTendril.DisplayName: Кровавый вырост
 			LeechExplosion.DisplayName: Взрыв нейротоксина
-			ObsidianThrowingDaggerProj.DisplayName: Нож
+			ObsidianThrowingDaggerProj.DisplayName: Метательный нож
 			PlasmaRodBlast.DisplayName: Плазменный выстрел
 			PlasmaRodBoltExplosion.DisplayName: Плазменный взрыв
 			PlasmaRodDart.DisplayName: Плазменный выстрел
@@ -203,22 +208,22 @@ Mods: {
 			PontiffsPiperSquid.DisplayName: Кальмар-дудочник
 			SpikedBallFragment.DisplayName: Осколок
 			SpikedBallProjectile.DisplayName: Колючий шар
-			WoodenDartProj.DisplayName: Деревянный дротик
-			MarniteDeconstructorProj.DisplayName: Мранитовый расщипитель
+			WoodenDartProj.DisplayName: "{$Items.WoodenDart.DisplayName}"
+			MarniteDeconstructorProj.DisplayName: "{$Items.MarniteDeconstructor.DisplayName}"
 			MarniteRepulsionHitbox.DisplayName: Репульсионная матрица
-			MarniteObliteratorProj.DisplayName: Мранитовый уничтожитель
-			LittleDragonfish.DisplayName: Маленькая драконья рыба
+			MarniteObliteratorProj.DisplayName: "{$Items.MarniteObliterator.DisplayName}"
+			LittleDragonfish.DisplayName: "{$Buffs.LittleDragonfishBuff.DisplayName}"
 			NautilusGhostApparition.DisplayName: Наутилус
 			PossessedTridentProjectile.DisplayName: Трезубец
 			WulfrumBolt.DisplayName: Выстрел
 			WulfrumDiggingTurtleProjectile.DisplayName: Черепаха-копатель
 			WulfrumDrillProj.DisplayName: Бур
-			WulfrumDroid.DisplayName: Вульфрумовый дроид
+			WulfrumDroid.DisplayName: "{$Buffs.WulfrumDroidBuff.DisplayName}"
 			WulfrumEnergyBurst.DisplayName: Выстрел
-			WulfrumFusionBolt.DisplayName: Фузионный выстрел
+			WulfrumFusionBolt.DisplayName: Многопоточный выстрел
 			WulfrumHook.DisplayName: Вульфрумовый канат
 			WulfrumManaDrain.DisplayName: Похищение маны
-			WulfrumScaffoldKitHoldout.DisplayName: Вульфрумовый набор строительных лесов
+			WulfrumScaffoldKitHoldout.DisplayName: "{$Items.WulfrumScaffoldKit.DisplayName}"
 			WulfrumScrapBullet.DisplayName: Высокоскоростной металлолом
 			WulfrumScrapFalling.DisplayName: Падающий вульфрумовый металлолом
 			WulfrumScrew.DisplayName: Винт
@@ -232,113 +237,115 @@ Mods: {
 			HostileDirectStrike.DisplayName: Сильный удар
 			MauricingScourgeHead.DisplayName: Останки
 			SandstoneGraveyardGhost.DisplayName: Призрак
-			AshenGraveMarkerProjectile.DisplayName: Пепельная могильная табличка
-			AshenHeadstoneProjectile.DisplayName: Пепельное надгробие
-			AshenTombstoneProjectile.DisplayName: Пепельная надгробная плита
-			AshenGravestoneProjectile.DisplayName: Пепельная могильная плита
-			CoralGraveMarkerProjectile.DisplayName: Коралловая могильная табличка
-			CoralTombstoneProjectile.DisplayName: Коралловая надгробная плита
-			ReefGraveMarkerProjectile.DisplayName: Рифовая могильная табличка
-			ReefTombstoneProjectile.DisplayName: Рифовая надгробная плита
-			CorruptCrossGraveMarkerProjectile.DisplayName: Искажённый могильный крест
-			CorruptObeliskProjectile.DisplayName: Искажённый обелиск
-			CorruptTombstoneProjectile.DisplayName: Искажённая надгробная плита
-			CorruptGraveMarkerProjectile.DisplayName: Искажённая могильная табличка
-			CrimsonTombstoneProjectile.DisplayName: Багровая надгробная плита
-			CrimsonGraveMarkerProjectile.DisplayName: Багровая могильная табличка
-			CrimsonHeadstoneProjectile.DisplayName: Багровое надгробие
-			CrimsonCrossGraveMarkerProjectile.DisplayName: Багровый могильный крест
-			CrimtaneTombstoneProjectile.DisplayName: Багротановая надгробная плита
-			CrimtaneObeliskProjectile.DisplayName: Багротановый обелиск
-			CrimtaneHeadstoneProjectile.DisplayName: Багротановое надгробие
-			CrimtaneGraveMarkerProjectile.DisplayName: Багротановая могильная табличка
-			CrystalTombstoneProjectile.DisplayName: Кристальная надгробная плита
-			CrystalHeadstoneProjectile.DisplayName: Кристальное надгробие
-			CrystalGraveMarkerProjectile.DisplayName: Кристальная могильная табличка
-			CrystalGravestoneProjectile.DisplayName: Кристальная могильная плита
-			DemoniteHeadstoneProjectile.DisplayName: Демонитовое надгробие
-			DemoniteObeliskProjectile.DisplayName: Демонитовый обелиск
-			DemoniteTombstoneProjectile.DisplayName: Демонитовая надгробная плита
-			DemoniteGraveMarkerProjectile.DisplayName: Демонитовая могильная табличка
-			FrozenHeadstoneProjectile.DisplayName: Замороженное надгробие
-			FrozenTombstoneProjectile.DisplayName: Замороженная надгробная плита
-			FrozenGraveMarkerProjectile.DisplayName: Замороженная могильная табличка
-			FrozenObeliskProjectile.DisplayName: Замороженный обелиск
-			GoldenFrozenHeadstoneProjectile.DisplayName: Золотое замороженное надгробие
-			GoldenFrozenTombstoneProjectile.DisplayName: Золотая замороженная надгробная плита
-			GoldenFrozenGraveMarkerProjectile.DisplayName: Золотая замороженная могильная табличка
-			GoldenFrozenObeliskProjectile.DisplayName: Золотой замороженный обелиск
-			GoldenMycelialCrossGraveMarkerProjectile.DisplayName: Золотой мицеливый могильный крест
-			GoldenMycelialGraveMarkerProjectile.DisplayName: Золотая мицеливая могильная табличка
-			GoldenMycelialHeadstoneProjectile.DisplayName: Золотая мицеливая надгробие
-			GoldenMycelialTombstoneProjectile.DisplayName: Золотая мицеливая надгробная плита
-			GoldenSandstoneGravestoneProjectile.DisplayName: Золотая песчаниковая могильная плита
-			GoldenSandstoneTombstoneProjectile.DisplayName: Золотая песчаниковая надгробная плита
-			GoldenSandstoneObeliskProjectile.DisplayName: Золотой песчаниковый обелиск
-			GoldenSandstoneHeadstoneProjectile.DisplayName: Золотое песчаниковое надгробие
-			BambooGraveMarkerProjectile.DisplayName: Бамбуковая могильная табличка
-			JungleGraveMarkerProjectile.DisplayName: Могильная табличка джунглей
-			JungleCrossGraveMarkerProjectile.DisplayName: Могильный крест джунглей
-			JungleHeadstoneProjectile.DisplayName: Надгробие джунглей
-			LihzahrdGravestoneProjectile.DisplayName: Ящщеровая могильная плита
-			LihzahrdTombstoneProjectile.DisplayName: Ящщеровая надгробная плита
-			LihzahrdGraveMarkerProjectile.DisplayName: Ящщеровая могильная табличка
-			LihzahrdHeadstoneProjectile.DisplayName: Ящщеровое надгробие
-			MantleGraveMarkerProjectile.DisplayName: Магматическая могильная табличка
-			MantleHeadstoneProjectile.DisplayName: Магматическое надгробие
-			MantleTombstoneProjectile.DisplayName: Магматическая надгробная плита
-			MantleGravestoneProjectile.DisplayName: Магматическая могильная плита
-			MycelialHeadstoneProjectile.DisplayName: Мицеливое надгробие
-			MycelialGravestoneProjectile.DisplayName: Мицеливая могильная плита
-			MycelialGraveMarkerProjectile.DisplayName: Мицеливая могильная табличка
-			MycelialTombstoneProjectile.DisplayName: Мицеливая надгробная плита
-			PearlstoneTombstoneProjectile.DisplayName: Жемчужная надгробная плита
-			PearlwoodGraveMarkerProjectile.DisplayName: Деревянная жемчужная могильная табличка
-			PearlstoneGraveMarkerProjectile.DisplayName: Жемчужная могильная табличка
-			PearlstoneGravestoneProjectile.DisplayName: Жемчужная могильная плита
-			SandstoneGraveMarkerProjectile.DisplayName: Песчаниковая могильная табличка
-			SandstoneTombstoneProjectile.DisplayName: Песчаниковая надгробная плита
-			SandstoneObeliskProjectile.DisplayName: Песчаниковый обелиск
-			SandstoneCrossGraveMarkerProjectile.DisplayName: Песчаниковый могильный крест
-			PalmwoodCrossGraveMarkerProjectile.DisplayName: Пальмовый могильный крест
-			PalmwoodGraveMarkerProjectile.DisplayName: Пальмовая могильная табличка
-			PalmwoodShipwreckMarkerProjectile.DisplayName: Пальмовый крест кораблекрушения
-			SeashellTombstoneProjectile.DisplayName: Ракушечная надгробная плита
-			SkyGraveMarkerProjectile.DisplayName: Небесная могильная табличка
-			SkyCrossGraveMarkerProjectile.DisplayName: Небесный могильный крест
-			SkyGravestoneProjectile.DisplayName: Небесная могильная плита
-			SkyCairnProjectile.DisplayName: Небесный курган
-			SkywareTombstoneProjectile.DisplayName: Заоблачная надгробная плита
-			SkywareCrossGraveMarkerProjectile.DisplayName: Заоблачный могильный крест
-			SkywareHeadstoneProjectile.DisplayName: Заоблачное надгробие
-			SkywareGraveMarkerProjectile.DisplayName: Заоблачная могильная табличка
+			AshenGraveMarkerProjectile.DisplayName: "{$Items.AshenGraveMarkerItem.DisplayName}"
+			AshenHeadstoneProjectile.DisplayName: "{$Items.AshenHeadstoneItem.DisplayName}"
+			AshenTombstoneProjectile.DisplayName: "{$Items.AshenTombstoneItem.DisplayName}"
+			AshenGravestoneProjectile.DisplayName: "{$Items.AshenGravestoneItem.DisplayName}"
+			CoralGraveMarkerProjectile.DisplayName: "{$Items.CoralGraveMarkerItem.DisplayName}"
+			CoralTombstoneProjectile.DisplayName: "{$Items.CoralTombstoneItem.DisplayName}"
+			ReefGraveMarkerProjectile.DisplayName: "{$Items.ReefGraveMarkerItem.DisplayName}"
+			ReefTombstoneProjectile.DisplayName: "{$Items.ReefTombstoneItem.DisplayName}"
+			CorruptCrossGraveMarkerProjectile.DisplayName: "{$Items.CorruptCrossGraveMarkerItem.DisplayName}"
+			CorruptObeliskProjectile.DisplayName: "{$Items.CorruptObeliskItem.DisplayName}"
+			CorruptTombstoneProjectile.DisplayName: "{$Items.CorruptTombstoneItem.DisplayName}"
+			CorruptGraveMarkerProjectile.DisplayName: "{$Items.CorruptGraveMarkerItem.DisplayName}"
+			CrimsonTombstoneProjectile.DisplayName: "{$Items.CrimsonTombstoneItem.DisplayName}"
+			CrimsonGraveMarkerProjectile.DisplayName: "{$Items.CrimsonGraveMarkerItem.DisplayName}"
+			CrimsonHeadstoneProjectile.DisplayName: "{$Items.CrimsonHeadstoneItem.DisplayName}"
+			CrimsonCrossGraveMarkerProjectile.DisplayName: "{$Items.CrimsonCrossGraveMarkerItem.DisplayName}"
+			CrimtaneTombstoneProjectile.DisplayName: "{$Items.CrimtaneTombstoneItem.DisplayName}"
+			CrimtaneObeliskProjectile.DisplayName: "{$Items.CrimtaneObeliskItem.DisplayName}"
+			CrimtaneHeadstoneProjectile.DisplayName: "{$Items.CrimtaneHeadstoneItem.DisplayName}"
+			CrimtaneGraveMarkerProjectile.DisplayName: "{$Items.CrimtaneGraveMarkerItem.DisplayName}"
+			CrystalTombstoneProjectile.DisplayName: "{$Items.CrystalTombstoneItem.DisplayName}"
+			CrystalHeadstoneProjectile.DisplayName: "{$Items.CrystalHeadstoneItem.DisplayName}"
+			CrystalGraveMarkerProjectile.DisplayName: "{$Items.CrystalGraveMarkerItem.DisplayName}"
+			CrystalGravestoneProjectile.DisplayName: "{$Items.CrystalGravestoneItem.DisplayName}"
+			DemoniteHeadstoneProjectile.DisplayName: "{$Items.DemoniteHeadstoneItem.DisplayName}"
+			DemoniteObeliskProjectile.DisplayName: "{$Items.DemoniteObeliskItem.DisplayName}"
+			DemoniteTombstoneProjectile.DisplayName: "{$Items.DemoniteTombstoneItem.DisplayName}"
+			DemoniteGraveMarkerProjectile.DisplayName: "{$Items.DemoniteGraveMarkerItem.DisplayName}"
+			FrozenHeadstoneProjectile.DisplayName: "{$Items.FrozenHeadstoneItem.DisplayName}"
+			FrozenTombstoneProjectile.DisplayName: "{$Items.FrozenTombstoneItem.DisplayName}"
+			FrozenGraveMarkerProjectile.DisplayName: "{$Items.FrozenGraveMarkerItem.DisplayName}"
+			FrozenObeliskProjectile.DisplayName: "{$Items.FrozenObeliskItem.DisplayName}"
+			GoldenFrozenHeadstoneProjectile.DisplayName: "{$Items.GoldenFrozenHeadstoneItem.DisplayName}"
+			GoldenFrozenTombstoneProjectile.DisplayName: "{$Items.GoldenFrozenTombstoneItem.DisplayName}"
+			GoldenFrozenGraveMarkerProjectile.DisplayName: "{$Items.GoldenFrozenGraveMarkerItem.DisplayName}"
+			GoldenFrozenObeliskProjectile.DisplayName: "{$Items.GoldenFrozenObeliskItem.DisplayName}"
+			GoldenMycelialCrossGraveMarkerProjectile.DisplayName: "{$Items.GoldenMycelialCrossGraveMarkerItem.DisplayName}"
+			GoldenMycelialGraveMarkerProjectile.DisplayName: "{$Items.GoldenMycelialGraveMarkerItem.DisplayName}"
+			GoldenMycelialHeadstoneProjectile.DisplayName: "{$Items.GoldenMycelialHeadstoneItem.DisplayName}"
+			GoldenMycelialTombstoneProjectile.DisplayName: "{$Items.GoldenMycelialTombstoneItem.DisplayName}"
+			GoldenSandstoneGravestoneProjectile.DisplayName: "{$Items.GoldenSandstoneGravestoneItem.DisplayName}"
+			GoldenSandstoneTombstoneProjectile.DisplayName: "{$Items.GoldenSandstoneTombstoneItem.DisplayName}"
+			GoldenSandstoneObeliskProjectile.DisplayName: "{$Items.GoldenSandstoneObeliskItem.DisplayName}"
+			GoldenSandstoneHeadstoneProjectile.DisplayName: "{$Items.GoldenSandstoneHeadstoneItem.DisplayName}"
+			BambooGraveMarkerProjectile.DisplayName: "{$Items.BambooGraveMarkerItem.DisplayName}"
+			JungleGraveMarkerProjectile.DisplayName: "{$Items.JungleGraveMarkerItem.DisplayName}"
+			JungleCrossGraveMarkerProjectile.DisplayName: "{$Items.JungleCrossGraveMarkerItem.DisplayName}"
+			JungleHeadstoneProjectile.DisplayName: "{$Items.JungleHeadstoneItem.DisplayName}"
+			LihzahrdGravestoneProjectile.DisplayName: "{$Items.LihzahrdGravestoneItem.DisplayName}"
+			LihzahrdTombstoneProjectile.DisplayName: "{$Items.LihzahrdTombstoneItem.DisplayName}"
+			LihzahrdGraveMarkerProjectile.DisplayName: "{$Items.LihzahrdGraveMarkerItem.DisplayName}"
+			LihzahrdHeadstoneProjectile.DisplayName: "{$Items.LihzahrdHeadstoneItem.DisplayName}"
+			MantleGraveMarkerProjectile.DisplayName: "{$Items.MantleGraveMarkerItem.DisplayName}"
+			MantleHeadstoneProjectile.DisplayName: "{$Items.MantleHeadstoneItem.DisplayName}"
+			MantleTombstoneProjectile.DisplayName: "{$Items.MantleTombstoneItem.DisplayName}"
+			MantleGravestoneProjectile.DisplayName: "{$Items.MantleGravestoneItem.DisplayName}"
+			MycelialHeadstoneProjectile.DisplayName: "{$Items.MycelialHeadstoneItem.DisplayName}"
+			MycelialGravestoneProjectile.DisplayName: "{$Items.MycelialGravestoneItem.DisplayName}"
+			MycelialGraveMarkerProjectile.DisplayName: "{$Items.MycelialGraveMarkerItem.DisplayName}"
+			MycelialTombstoneProjectile.DisplayName: "{$Items.MycelialTombstoneItem.DisplayName}"
+			PearlstoneTombstoneProjectile.DisplayName: "{$Items.PearlstoneTombstoneItem.DisplayName}"
+			PearlwoodGraveMarkerProjectile.DisplayName: "{$Items.PearlwoodGraveMarkerItem.DisplayName}"
+			PearlstoneGraveMarkerProjectile.DisplayName: "{$Items.PearlstoneGraveMarkerItem.DisplayName}"
+			PearlstoneGravestoneProjectile.DisplayName: "{$Items.PearlstoneGravestoneItem.DisplayName}"
+			SandstoneGraveMarkerProjectile.DisplayName: "{$Items.SandstoneGraveMarkerItem.DisplayName}"
+			SandstoneTombstoneProjectile.DisplayName: "{$Items.SandstoneTombstoneItem.DisplayName}"
+			SandstoneObeliskProjectile.DisplayName: "{$Items.SandstoneObeliskItem.DisplayName}"
+			SandstoneCrossGraveMarkerProjectile.DisplayName: "{$Items.SandstoneCrossGraveMarkerItem.DisplayName}"
+			PalmwoodCrossGraveMarkerProjectile.DisplayName: "{$Items.PalmwoodCrossGraveMarkerItem.DisplayName}"
+			PalmwoodGraveMarkerProjectile.DisplayName: "{$Items.PalmwoodGraveMarkerItem.DisplayName}"
+			PalmwoodShipwreckMarkerProjectile.DisplayName: "{$Items.PalmwoodShipwreckMarkerItem.DisplayName}"
+			SeashellTombstoneProjectile.DisplayName: "{$Items.SeashellTombstoneItem.DisplayName}"
+			SkyGraveMarkerProjectile.DisplayName: "{$Items.SkyGraveMarkerItem.DisplayName}"
+			SkyCrossGraveMarkerProjectile.DisplayName: "{$Items.SkyCrossGraveMarkerItem.DisplayName}"
+			SkyGravestoneProjectile.DisplayName: "{$Items.SkyGravestoneItem.DisplayName}"
+			SkyCairnProjectile.DisplayName: "{$Items.SkyCairnItem.DisplayName}"
+			SkywareTombstoneProjectile.DisplayName: "{$Items.SkywareTombstoneItem.DisplayName}"
+			SkywareCrossGraveMarkerProjectile.DisplayName: "{$Items.SkywareCrossGraveMarkerItem.DisplayName}"
+			SkywareHeadstoneProjectile.DisplayName: "{$Items.SkywareHeadstoneItem.DisplayName}"
+			SkywareGraveMarkerProjectile.DisplayName: "{$Items.SkywareGraveMarkerItem.DisplayName}"
 			WulfrumLureSignal.DisplayName: Сигнал
 			SporedCorpse.DisplayName: Покрытый спорами труп
 			BurntCorpse.DisplayName: Обгоревший труп
-			// OpulentDartgunBigSyringe.DisplayName: Opulent Dartgun Big Syringe
-			// GeodeCrawlerPet.DisplayName: Smeebo
-			// SandstormSpriteTwister.DisplayName: Twister
-			// SludgeSlapProjectile.DisplayName: Sludge Slap
-			// SludgeSlapSlimeling.DisplayName: Slimeling
-			// GemChimeSoundwave.DisplayName: Gem Chime Soundwave
-			// SpelunkerScarabOreChunk.DisplayName: Ore Chunk
-			// SuperchargedDartProjectile.DisplayName: Supercharged Dart
-			// SkyDartProjectile.DisplayName: Raptor Dart
-			// BlizzardSpriteIcicle.DisplayName: Icicle
-			// DrownedScripturesMine.DisplayName: Drowned Scriptures Mine
-			// DrownedScripturesExplosion.DisplayName: Drowned Scriptures Explosion
-			// DrownedScripturesHorror.DisplayName: Drowned Scriptures Horror
-			// SackOfInfiniteGunsProjectile.DisplayName: Gun
-			// InfiniteBullet.DisplayName: Bullet
-			// IceHatTrail.DisplayName: Ice Trail
-			// IceHatSnowRing.DisplayName: Snow
-			// IceShard.DisplayName: Ice Shard
-			// Yoblin.DisplayName: Yoblin
-			// ShimmerYoblin.DisplayName: Yoblin
-			// ShimmerYoblinSpring.DisplayName: Yoblin Spring
-			// YoblinBucketHoldout.DisplayName: Yoblin Bucket Holdout
-			// CoraletiSpearHeld.DisplayName: Coraleti Spear
-			// CoraletiSpearShrapnel.DisplayName: Coraleti Shrapnel
+			OpulentDartgunBigSyringe.DisplayName: Большой шприц
+			GeodeCrawlerPet.DisplayName: "{$Buffs.GeodecornBuff.DisplayName}"
+			SandstormSpriteTwister.DisplayName: Смерч
+			SludgeSlapProjectile.DisplayName: "{$Items.SludgeSlap.DisplayName}"
+			SludgeSlapSlimeling.DisplayName: Слизнячок
+			GemChimeSoundwave.DisplayName: Звуковая волна
+			SpelunkerScarabOreChunk.DisplayName: Глыба руды
+			SuperchargedDartProjectile.DisplayName: "{$Items.SuperchargedDart.DisplayName}"
+			SkyDartProjectile.DisplayName: "{$Items.SkyDart.DisplayName}"
+			BlizzardSpriteIcicle.DisplayName: Сосулька
+			DrownedScripturesMine.DisplayName: Взрывной шар
+			DrownedScripturesExplosion.DisplayName: Взрыв шара
+			DrownedScripturesHorror.DisplayName: Ужас бездны
+			SackOfInfiniteGunsProjectile.DisplayName: Пистолет
+			InfiniteBullet.DisplayName: Пуля
+			IceHatTrail.DisplayName: Ледяной след
+			IceHatSnowRing.DisplayName: Снег
+			IceShard.DisplayName: Ледяной осколок
+			Yoblin.DisplayName: Йоблин
+			ShimmerYoblin.DisplayName: Йоблин
+			ShimmerYoblinSpring.DisplayName: Поток йоблинов
+			YoblinBucketHoldout.DisplayName: Ведро с йоблинами
+			CoraletiSpearHeld.DisplayName: Кораллитовое копьё
+			CoraletiSpearShrapnel.DisplayName: Кораллитовый осколок
+			// DesertScourgeDelayedLightningStrike.DisplayName: Desert Scourge Delayed Lightning Strike
+			// GunkChunk.DisplayName: Gunk Chunk
 		}
 
 		Items: {
@@ -374,12 +381,16 @@ Mods: {
 
 			StormlionLarvaBannerItem: {
 				DisplayName: Знамя личинки штормового льва
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Личинка штормового льва"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.StormlionLarva.DisplayName}"
 			}
 
 			StormlionLarvaItem: {
 				DisplayName: Личинка штормового льва
-				Tooltip: «Стоит вынести их на поверхность, как они начинают дёргаться от страха... быть может, они чувствуют опасность от чего-то внизу?»
+				Tooltip:
+					'''
+					«Стоит вынести их на поверхность, как они начинают дёргаться от страха...
+					Быть может, они чувствуют опасность от чего-то внизу?»
+					'''
 			}
 
 			CrabulonRelicItem: {
@@ -413,22 +424,22 @@ Mods: {
 			}
 
 			SirNautilusBossMask: {
-				DisplayName: Маска господина Наутилуса
+				DisplayName: Маска сэра Наутилуса
 				Tooltip: ""
 			}
 
 			SirNautilusRelicItem: {
-				DisplayName: Реликвия господина Наутилуса
+				DisplayName: Реликвия сэра Наутилуса
 				Tooltip: ""
 			}
 
 			SirNautilusTrophyItem: {
-				DisplayName: Трофей господина Наутилуса
+				DisplayName: Трофей сэра Наутилуса
 				Tooltip: ""
 			}
 
 			AmnesiaItem: {
-				DisplayName: Однажды где-то на краю вселенной
+				DisplayName: Sometime at the Verge of Space (отладка)
 				Tooltip: ""
 			}
 
@@ -458,7 +469,7 @@ Mods: {
 			}
 
 			DesertMirageDye: {
-				DisplayName: Пустынный миражевый краситель
+				DisplayName: Краситель пустынного миража
 				Tooltip: ""
 			}
 
@@ -471,9 +482,9 @@ Mods: {
 				DisplayName: Электроклетки
 				Tooltip:
 					'''
-					Расходуются при получении вами 50 ед. урона или больше за раз
+					Расходуются при получении вами 50 или более ед. урона за раз
 					Выпускают цепную молнию в ближайших врагов, мгновенно отскакивающую между ними
-					«Эта органическая слизь изредка потрескивает и обжигает при прикосновении»
+					«Эта органическая слизь иногда потрескивает и обжигает при прикосновении»
 					'''
 			}
 
@@ -481,18 +492,18 @@ Mods: {
 				Tooltip:
 					'''
 					Размещает на земле декоративные окаменелости бича
-					Нажмите ВВЕРХ/ВНИЗ, чтобы изменить наклон позвоночника
+					Нажимайте клавиши ВВЕРХ/ВНИЗ, чтобы изменить наклон позвоночника
 					'''
-				DisplayName: Окаменевший череп морского бича
+				DisplayName: Окаменелый череп морского бича
 			}
 
 			ScourgeSpinePlacer: {
 				Tooltip:
 					'''
 					Размещает на земле декоративные окаменелости бича
-					Нажмите ВВЕРХ/ВНИЗ, чтобы изменить наклон позвоночника
+					Нажимайте клавиши ВВЕРХ/ВНИЗ, чтобы изменить наклон позвоночника
 					'''
-				DisplayName: Окаменевший позвоночник морского бича
+				DisplayName: Окаменелый позвоночник морского бича
 			}
 
 			ClawShell: {
@@ -523,11 +534,11 @@ Mods: {
 				Tooltip:
 					'''
 					Призывает стража в чернильной шапочке сражаться за вас
-					Нажмите <right> над каким-либо блоком, чтобы заставить стража пустить корни в этом месте
+					Нажмите ПКМ над каким-либо блоком, чтобы заставить стража пустить корни в этом месте
 					Пока страж находится в этом состоянии, вокруг него образуется исцеляющая аура
 					На пустившем корни страже также можно прыгать, как на батуте
 					Можно призвать только одного стража в чернильной шапочке
-					Занимает 2 слота призываемых миньонов
+					Занимает 2 слота миньонов
 					'''
 			}
 
@@ -547,7 +558,7 @@ Mods: {
 
 			MushroomBoots: {
 				DisplayName: Грибные ботинки
-				Tooltip: Оставляет за вами эффект растущих грибов
+				Tooltip: Оставляют за вами след из растущих грибов
 			}
 
 			MyceliumMoldItem: {
@@ -564,8 +575,8 @@ Mods: {
 				DisplayName: Заросшая клешня
 				Tooltip:
 					'''
-					Выпускает грибную клешню, способную хватать ваших врагов
-					Врагами небольшого размера можно свободно размахивать, кидаться, а также бить их об землю
+					Выпускает грибную клешню, способную хвататься за врагов
+					Врагами небольшого размера можно свободно размахивать и кидаться, а также бить их об землю
 					Врагам большого размера можно наносить дополнительный урон, натягивая и отрывая от них клешню
 					'''
 			}
@@ -581,8 +592,8 @@ Mods: {
 					'''
 					Заменяет ваш экипированный крюк тремя мощными мицелиевыми крюками
 					Удерживайте клавишу крюка, чтобы установить на месте курсора временный мицелиевый карабин
-					Если коснуться карабина, прицепившись к нему крюками, вас с огромной скоростью запустит в соответствующем направлении
-					Можно установить только один мицелиевый карабин
+					Если прицепиться за карабин крюком, вас с огромной скоростью запустит в соответствующем направлении
+					Всего можно установить только один мицелиевый карабин за раз
 					'''
 			}
 
@@ -595,8 +606,8 @@ Mods: {
 				DisplayName: Споровой стручок
 				Tooltip:
 					'''
-					Устанавливает стручок червоточины, к которому можно телепортироваться в любой момент, нажав на его иконку на карте
-					Стручок завянет после первой же телепортации к нему или после вашей смерти
+					Устанавливает стручок червоточины, к которому можно телепортироваться в любой момент, нажав по его иконке на карте
+					Стручок завянет после первой телепортации к нему или после вашей смерти
 					Перезаряжается 1 минуту 30 секунд
 					'''
 			}
@@ -606,9 +617,9 @@ Mods: {
 				Tooltip:
 					'''
 					Использует споры светящегося гриба, растущего под соплом, в качестве боеприпасов
-					Если использовать оружие непрерывно в течение некоторого времени, гриб может выдохнуться
+					Если использовать оружие непрерывно в течение некоторого времени, гриб выдыхается
 					Споромёт будет значительно менее эффективен, если стрелять из выдохшегося гриба
-					Игнорирует 5 ед. защиты врага
+					Игнорирует 10 ед. защиты врага
 					'''
 			}
 
@@ -617,33 +628,38 @@ Mods: {
 				Tooltip:
 					'''
 					Попадание всеми тремя шприцами по врагу заразит его
-					Трупы заражённых врагов взрываются и выпускают несколько восстанавливающих ману грибов, а также облако спор, заражающее других врагов вокруг
+					Трупы заражённых взрываются и выпускают облако спор, заражающих других врагов
+					На месте взрыва остаются грибы, восстанавливающие ману
 					'''
 			}
 
 			TechwearSporeMask: {
 				DisplayName: Респиратор от Techwear
-				Tooltip: «Для компании производителя важнее всего было именно то, как выглядит эта маска. Оно и видно — ни от каких спор эта маска не защищает»
+				Tooltip:
+					'''
+					«Для компании производителя важнее всего было именно то, как выглядит эта маска. 
+					Оно и видно — ни от каких спор эта маска не защищает»
+					'''
 			}
 
 			PeculiarPot: {
-				DisplayName: Странноватый горшочек
+				DisplayName: Странноватый горшок
 				Tooltip:
 					'''
-					Керамический горшочек, наполненный необычной жидкостью
+					Керамический горшок, наполненный необычной жидкостью
 					Позволяет вам превратиться в дёготь и спрятаться в горшочке
 					Пока вы находитесь в горшочке, вы не сможете использовать какое-либо оружие, однако при этом вы будете получать на {0} ед. меньше урона
-					Горшочек разобьётся вдребезги, если вы получите более {1} ед. урона
+					Горшок разобьётся вдребезги, если вы получите более {1} ед. урона
 					Прочность горшочка начнёт постепенно восстанавливаться, если вылезти из него и немного подождать
 					'''
 			}
 
 			AmpstringBow: {
-				DisplayName: Лук с токопроводящей тетивой
+				DisplayName: Лук с электризующей тетивой
 				Tooltip:
 					'''
-					Нажмите <right>, чтобы выстрелить токопроводящей иглой
-					Между иглами автоматически образуется электрическая дуга
+					Нажмите ПКМ, чтобы выстрелить токопроводящим жвалом
+					Между жвалами автоматически образуется электрическая дуга
 					Враги, попавшие под действие этой электрической дуги, будут получать больше урона от стрел
 					'''
 			}
@@ -652,9 +668,9 @@ Mods: {
 				DisplayName: Посох детонации падали
 				Tooltip:
 					'''
-					Запускает раздирающие песчаные порывы, способные отрывать куски от врагов
-					Куски плоти сливаются, что увеличивает их размер и силу
-					Нажмите <right>, чтобы взорвать все существующие куски плоти
+					Запускает раздирающие плоть песчаные порывы, способные отрывать куски от врагов
+					Оторванные куски плоти сливаются, что увеличивает их размер и силу
+					Нажмите ПКМ, чтобы взорвать все существующие куски плоти
 					'''
 			}
 
@@ -669,8 +685,8 @@ Mods: {
 					'''
 					Получение большого количества урона заставляет вас выблёвывать бафф от еды в качестве наносящего урон снаряда
 					Вы можете съесть выблеванную еду, чтобы восстановить бафф
-					Поедание блевоты даёт дополнительную регенерацию и увеличивает характеристики
-					[c/b3b2af:«Желаете ли вы послеобеденную мяту, мсье?»]
+					Поедание блевоты также даёт бонус к регенерации и увеличивает характеристики
+					[c/b3b2af:«Не желаете ли вы послеобеденную мятную конфету, мсье?»]
 					'''
 			}
 
@@ -688,21 +704,22 @@ Mods: {
 				DisplayName: Хлыст штормового льва
 				Tooltip:
 					'''
+					{0} ед. урона от метки призывателя по зацепленным врагам
 					{$CommonItemTooltip.Whips}
-					Удерживайте <left>, чтобы зацепиться за врага
+					Удерживайте ЛКМ, чтобы зацепиться за врага
 					На врагах, за которых вы зацепились, будет накапливаться статичное электричество
 					Атаки миньонов ускоряют накопление электричества
-					Отпустите <left>, чтобы вызвать взрыв статичного электричества
+					Отпустите ЛКМ, чтобы вызвать взрыв статичного электричества
 					'''
 			}
 
 			TornElectrosac: {
-				DisplayName: Шипастая электрокиста
+				DisplayName: Оторванная электрокиста
 				Tooltip:
 					'''
 					На удивление прыгучий орган, который может отскакивать от поверхностей
 					Пассивно накапливает заряд, который высвобождается при броске шара
-					Чем дальше летит электрокиста, тем больше урона она наносит
+					Чем больше пролетит электрокиста, тем больше урона она нанесёт
 					«ГО-О-О-О-Л!!!»
 					'''
 			}
@@ -717,18 +734,18 @@ Mods: {
 				Tooltip:
 					'''
 					Призывает два перекати-поля, вращающихся вокруг вас
-					Атакуйте перекати-поля хлыстом, чтобы запульнуть их вперёд
+					Перекати-поля можно запульнуть вперёд, атаковав их хлыстом
 					'''
 			}
 
 			BundleOfCaltrops: {
-				DisplayName: Мешок с рогульками
+				DisplayName: Мешок рогулек
 				Tooltip:
 					'''
-					Удерживайте ЛКМ, чтобы раскручивать мешок вокруг себя словно кистень и накапливать рогульки для броска
+					Удерживайте ЛКМ, чтобы раскрутить вокруг себя мешок подобно кистеню и накопить рогульки для броска
 					Отпустите ЛКМ, чтобы бросить все накопившиеся рогульки перед собой
 					Чем дольше вы раскручиваете мешок вокруг себя, тем больше рогулек вы сможете бросить
-					Удары самим мешком во время раскручивания позволяют накапливать рогульки для броска значительно быстрее
+					Удары самим мешком во время раскручивания позволяют накапливать рогульки значительно быстрее
 					'''
 			}
 
@@ -738,7 +755,7 @@ Mods: {
 			}
 
 			CloudySpikeBall: {
-				DisplayName: Шипастый облачный шар
+				DisplayName: Облачный колючий шар
 				Tooltip: ""
 			}
 
@@ -746,7 +763,7 @@ Mods: {
 				DisplayName: Рикошетный кольт
 				Tooltip:
 					'''
-					Нажмите <right>, чтобы подбросить монетку в воздух
+					Нажмите ПКМ, чтобы подбросить монетку в воздух
 					При попадании по монетке, пуля отрикошетит от других подброшенных монет и полетит в ближайшего врага
 					Каждый рикошет от монет значительно увеличивает урон пули
 					Подбрасывание монеты тратит одну медную монету
@@ -755,7 +772,7 @@ Mods: {
 
 			DesertProwlerHat: {
 				DisplayName: Шляпа пустынного мародёра
-				Tooltip: Увеличивает стрелковый урон на 4% и шанс не использовать боеприпасы на 20%
+				Tooltip: Увеличивает стрелковый урон на 4% и шанс не потратить боеприпасы на 20%
 			}
 
 			DesertProwlerPants: {
@@ -763,7 +780,7 @@ Mods: {
 				Tooltip:
 					'''
 					Увеличивает скорость передвижения на 12%
-					Даёт невосприимчивость к «Сильному ветру»
+					Даёт невосприимчивость к дебаффу «{$BuffName.WindPushed}»
 					'''
 			}
 
@@ -777,7 +794,7 @@ Mods: {
 				Tooltip:
 					'''
 					Забивается мясом при ударах по врагам
-					Нажмите <right>, чтобы выбросить забившееся мясо
+					Нажмите ПКМ, чтобы выбросить забившееся мясо
 					[c/A1A1A1:«Что ты вообще такое? Какой-то тип человека-циркулярной пилы?»]
 					'''
 			}
@@ -794,7 +811,7 @@ Mods: {
 
 			ObsidianThrowingDagger: {
 				DisplayName: Обсидиановый метательный нож
-				Tooltip: Бросает сразу 3 переливающихся ножа
+				Tooltip: Бросает 3 переливающихся ножа за раз
 			}
 
 			PlasmaRod: {
@@ -815,21 +832,21 @@ Mods: {
 					Призывает кальмара-дудочника на вашей голове
 					Кальмар-дудочник может усиливать ваших миньонов и будет становиться сильнее по мере снижения вашего здоровья
 					Увеличивает максимальное количество миньонов на 1
-					[c/a97171:«...на нижней стороне тарелки есть гравировка: “Приношу свои глубочайшие извинения Джованни Баттисту Памфили“»]
+					[c/a97171:«...на нижней стороне тарелки есть гравировка: “Приношу свои глубочайшие извинения Джованни Баттисту Памфили”»]
 					'''
 			}
 
 			SpikedBall: {
 				DisplayName: Шипастый шар
-				Tooltip: Удерживайте SHIFT, чтобы бросить шар по изогнутой траектории
+				Tooltip: Удерживайте Shift, чтобы бросить шар по дуге
 			}
 
 			ToxicBlowpipe: {
 				DisplayName: Ядовитая духовая трубка
 				Tooltip:
 					'''
-					Используйте <left>, чтобы стрелять дротиками с кислотой, снижающей защиту врагов
-					Используйте <right>, чтобы стрелять дротиками с нейротоксином, крадущим здоровье врагов
+					Нажмите ЛКМ, чтобы выстрелить дротиком с кислотой, снижающим защиту врагов
+					Нажмите ПКМ, чтобы выстрелить дротиком с нейротоксином, крадущим здоровье врагов
 					Смешивать эти вещества может быть взрывоопасно...
 					'''
 			}
@@ -845,7 +862,7 @@ Mods: {
 			}
 
 			MarniteArchitectToga: {
-				DisplayName: Мранитовая мантия архитектора
+				DisplayName: Мранитовая тога архитектора
 				Tooltip: Увеличивает скорость размещения блоков на 50%
 			}
 
@@ -863,7 +880,7 @@ Mods: {
 				Tooltip:
 					'''
 					Враги, находящиеся за вами, поражаются иглами твёрдого света, обладающими сильным отбрасыванием
-					[c/FFF191:Скажем нет ударам в спину!]
+					[c/FFF191:«Скажем нет ударам в спину!»]
 					'''
 			}
 
@@ -880,13 +897,13 @@ Mods: {
 				DisplayName: Коралловая клетка
 				Tooltip:
 					'''
-					Призывает маленькую драконью рыбу
+					Призывает маленькую рыбу-дракона
 					«Или коралловая кораль, если угодно»
 					'''
 			}
 
 			DriedFishTail: {
-				DisplayName: Хвост засохшей рыбы
+				DisplayName: Хвост иссохшей рыбы
 				Tooltip: ""
 			}
 
@@ -902,7 +919,7 @@ Mods: {
 			}
 
 			FossilizedLarynx: {
-				DisplayName: Окаменевшая гортань
+				DisplayName: Окаменелая гортань
 				Tooltip:
 					'''
 					Изменяет ваш голос
@@ -912,7 +929,7 @@ Mods: {
 
 			GhostlySeasaddle: {
 				DisplayName: Призрачное морское седло
-				Tooltip: Призывает ездового велоцикампуса
+				Tooltip: Призывает верхового велоцикампуса
 			}
 
 			PossessedTrident: {
@@ -953,8 +970,8 @@ Mods: {
 				Tooltip:
 					'''
 					Позволяет телепортироваться к месту вашей смерти 
-					Нажмите на метку смерти на полноэкранной карте, чтобы телепортироваться к ней
-					Телепортация расходует одно зелье возврата, время перезарядки эффекта зависит от преодолённого расстояния до места смерти
+					Нажмите на метку смерти на полноэкранной карте, чтобы телепортироваться к ней, расходуя одно зелье возврата
+					Время перезарядки эффекта зависит от преодолённого расстояния до места смерти
 					'''
 			}
 
@@ -969,7 +986,7 @@ Mods: {
 
 			CloudSpriteInABottle: {
 				DisplayName: Облачный дух в банке
-				Tooltip: «Внутри бутылки слышно его жужжание»
+				Tooltip: «Внутри банки слышно его жужжание»
 			}
 
 			GoldenDreamcassette: {
@@ -1002,33 +1019,45 @@ Mods: {
 
 			HeroOfHellMask: {
 				DisplayName: Маска героя ада
-				Tooltip: «Спасите меня...»
+				Tooltip: «Спаси меня...»
 			}
 
 			OldHunterHat: {
 				DisplayName: Шляпа старого охотника
-				Tooltip: «Одеяние охотников из далёких земель»
+				Tooltip:
+					'''
+					{$Items.DesertProwlerHat.Tooltip}
+					«Одеяние охотников из далёких земель»
+					'''
 			}
 
 			OldHunterPants: {
 				DisplayName: Штаны старого охотника
-				Tooltip: «Одеяние охотников из далёких земель»
+				Tooltip:
+					'''
+					{$Items.DesertProwlerPants.Tooltip}
+					«Одеяние охотников из далёких земель»
+					'''
 			}
 
 			OldHunterShirt: {
-				DisplayName: Мундир старого охотника
-				Tooltip: «Одеяние охотников из далёких земель»
+				DisplayName: Рубашка старого охотника
+				Tooltip:
+					'''
+					{$Items.DesertProwlerShirt.Tooltip}
+					«Одеяние охотников из далёких земель»
+					'''
 			}
 
 			AbandonedWulfrumHelmet: {
 				DisplayName: Заржавевший вульфрумовый шлем
 				Tooltip:
 					'''
-					Потрёпанный ржавый шлем, похожий на старые модели вульфрумовой силовой брони
+					Потрёпанный ржавый шлем, похожий на старые модели силовой вульфрумовой брони
 					Превращает владельца в вульфрумового робота
 					Может быть надет в слот головы как обычная экипировка
-					[c/83B87E:Эту хлипкую броню обычно носили мародёры и грабители]
-					[c/83B87E:Её универсальность и легкодоступность сделала вульфрум международной валютой в сделках]
+					[c/83B87E:«Эту хлипкую броню обычно носили мародёры и грабители.]
+					[c/83B87E:Её универсальность и легкодоступность сделала вульфрум международной валютой в сделках»]
 					'''
 			}
 
@@ -1037,7 +1066,7 @@ Mods: {
 				Tooltip:
 					'''
 					Пульсирует энергией
-					Можно получить только с вульфрумовых машин, усиленных вульфрумовым узлом связи
+					Можно получить только с вульфрумовых роботов, усиленных вульфрумовым узлом связи
 					'''
 			}
 
@@ -1047,7 +1076,7 @@ Mods: {
 					'''
 					Активирует защитную матрицу, поглощающую суммарно до 50 ед. урона и увеличивающую защиту на 10 ед.
 					Для полной зарядки матрицы после поломки потребуется 10 секунд
-					Получение урона во время перезарядки начинает её сначала
+					Получение урона во время перезарядки начнёт её сначала
 					Можно переработать в промывателе на запчасти
 					'''
 			}
@@ -1057,8 +1086,8 @@ Mods: {
 				Tooltip:
 					'''
 					Превращает ваш крюк в вульфрумовый канат, на котором можно раскачиваться
-					Удерживайте кнопку ВВЕРХ, чтобы медленно притягиваться к точке захвата
-					Автоматически пытается зацепиться за ближайшие блоки при падении с большой высоты, если не зажата кнопка ВНИЗ
+					Удерживайте клавишу ВВЕРХ, чтобы медленно притягиваться к точке захвата
+					Автоматически пытается зацепиться за ближайшие блоки при падении с большой высоты, если не зажата клавиша ВНИЗ
 					Увеличивает скорость передвижения на {0}%
 					'''
 			}
@@ -1069,8 +1098,8 @@ Mods: {
 					'''
 					Использует для стрельбы вульфрумовый металлолом или серебряные монеты
 					Игнорирует 3 ед. защиты врага
-					[c/83B87E:«Основной плюс вульфрумовых механизмов в том, что даже если они ломаются быстро, то чинятся ещё быстрее»]
-					[c/83B87E:«Довольно часто можно встретить робота, который превратился в боеприпасы сразу после поломки»]
+					[c/83B87E:«Основной плюс вульфрумовых механизмов в том, что даже если они ломаются быстро, то чинятся ещё быстрее.]
+					[c/83B87E:Довольно часто можно встретить робота, который превратился в боеприпасы сразу после поломки»]
 					'''
 			}
 
@@ -1078,9 +1107,9 @@ Mods: {
 				DisplayName: Вульфрумовый контроллер
 				Tooltip:
 					'''
-					Призывает вульфрумового дроида
-					Удержание <right> переводит всех дронов в режим сверхзарядки
-					Сверхзаряженные дроны прекращают атаки, направляя энергию на вас
+					Призывает вульфрумового дроида сражаться за вас
+					Удерживание ПКМ переводит всех дронов в режим сверхзаряда
+					Сверхзаряженные дроны прекращают атаку, направляя свою энергию на вас
 					Эта энергия ускоряет регенерацию здоровья и увеличивает защиту
 					Может исцелять других игроков, если навести курсор на них
 					'''
@@ -1091,7 +1120,7 @@ Mods: {
 				Tooltip:
 					'''
 					Бросает неустойчивую горнодобывающую машину, выкапывающую небольшой туннель
-					В чрезвычайных ситуациях нажмите <right>, чтобы мгновенно взорвать всех копающих черепах
+					В чрезвычайных ситуациях нажмите ПКМ, чтобы мгновенно взорвать всех копающих черепах
 					'''
 			}
 
@@ -1138,9 +1167,9 @@ Mods: {
 				Tooltip:
 					'''
 					Запускает вульфрумовый заряд
-					Нажмите <right>, чтобы выкачать ману из существ перед вами
-					[c/83B87E:«Технология и магия вовлечены в бесконечное противостояние, где одна копирует другую»]
-					[c/83B87E:«Порой они работают в тандеме, как видно на примере некоторых протезов»]
+					Нажмите ПКМ, чтобы выкачать ману из существ перед вами
+					[c/83B87E:«Технология и магия вовлечены в бесконечное противостояние, где одна копирует другую.]
+					[c/83B87E:Порой они работают в тандеме, как видно на примере некоторых протезов»]
 					'''
 			}
 
@@ -1149,9 +1178,9 @@ Mods: {
 				Tooltip:
 					'''
 					Устанавливает временные металлические леса
-					Расходует один металлический вульфрумовый металлолом на 40 построенных блоков
+					Расходует один кусок вульфрумового металлолома на 40 построенных блоков
 					Для установки лесов необходимо, чтобы они прилегали к цельному блоку
-					[c/83B87E:«Когда нужно построить что-то быстро, а долговечность не важна»]
+					[c/83B87E:«Когда в строительстве нужна скорость, а не долговечность»]
 					'''
 			}
 
@@ -1159,10 +1188,10 @@ Mods: {
 				DisplayName: Вульфрумовая отвёртка
 				Tooltip:
 					'''
-					Может быстро убить любого врага, если он достаточно слаб
-					При нанесении ударов по врагу вы иногда получаете вульфрумовый винт, который вы можете бросить, нажав <right>
+					Быстро и изящно откручивает головы врагам — если те достаточно слабы
+					При нанесении ударов по врагу иногда даёт вульфрумовый винт, который можно бросить, нажав ПКМ
 					Если ударить отвёрткой по брошенному винту, то он полетит вперёд на большой скорости и нанесёт значительно больше урона
-					[c/83B87E:«Кто делает плоскую головку отвёртки настолько большой? Как я вообще могу этим работать?! Ей же можно глаз открутить!»]
+					[c/83B87E:«Кто делает плоскую головку отвёртки настолько большой?? Как я вообще могу этим работать?! Ей же можно глаз открутить!»]
 					[c/83B87E:«...А-а»]
 					'''
 			}
@@ -1172,53 +1201,53 @@ Mods: {
 				Tooltip:
 					'''
 					Находит поблизости металлы, которые, надеемся, ценнее вульфрума
-					Это устройство выглядит крайне ненадёжным. [c/fc4903:Он определённо сломается раньше, чем вы думаете]
+					Это устройство выглядит крайне ненадёжным. [c/fc4903:Оно определённо сломается раньше, чем вы думаете]
 					'''
 			}
 
 			StormlionBannerItem: {
 				DisplayName: Знамя штормового льва
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Штормовой лев"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.Stormlion.DisplayName}"
 			}
 
 			GeodeCrawlerBannerItem: {
 				DisplayName: Знамя жеодового ползуна
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Жеодовый ползун"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.GeodeCrawler.DisplayName}"
 			}
 
 			CloudSpriteBannerItem: {
 				DisplayName: Знамя облачного духа
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Облачный дух"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.CloudSprite.DisplayName}"
 			}
 
 			WulfrumGrapplerBannerItem: {
 				DisplayName: Знамя вульфрумового зацепщика
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый зацепщик"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumGrappler.DisplayName}"
 			}
 
 			WulfrumMagnetizerBannerItem: {
 				DisplayName: Знамя вульфрумового магнетизёра
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый магнетизёр"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumMagnetizer.DisplayName}"
 			}
 
 			WulfrumMortarBannerItem: {
 				DisplayName: Знамя вульфрумового миномётчика
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый миномётчик"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumMortar.DisplayName}"
 			}
 
 			WulfrumNexusBannerItem: {
 				DisplayName: Знамя вульфрумового узла связи
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый узел связи"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumNexus.DisplayName}"
 			}
 
 			WulfrumRollerBannerItem: {
 				DisplayName: Знамя вульфрумового катка
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый каток"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumRoller.DisplayName}"
 			}
 
 			WulfrumRoverBannerItem: {
 				DisplayName: Знамя вульфрумового скитальца
-				Tooltip: "{$CommonItemTooltip.BannerBonus}Вульфрумовый скиталец"
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.WulfrumRover.DisplayName}"
 			}
 
 			CeilingChisel: {
@@ -1227,12 +1256,12 @@ Mods: {
 			}
 
 			CorruptRockySandstoneWallItem: {
-				DisplayName: Скалистая эбонитовая песчаниковая стена
+				DisplayName: Эбонитовая скалистая песчаниковая стена
 				Tooltip: ""
 			}
 
 			CrimsonRockySandstoneWallItem: {
-				DisplayName: Скалистая багряная песчаниковая стена
+				DisplayName: Багряная скалистая песчаниковая стена
 				Tooltip: ""
 			}
 
@@ -1247,12 +1276,12 @@ Mods: {
 			}
 
 			DesertBrickPillar: {
-				DisplayName: Столб из песчанникового кирпича
+				DisplayName: Столб из песчаникового кирпича
 				Tooltip: ""
 			}
 
 			HallowedRockySandstoneWallItem: {
-				DisplayName: Скалистая жемчужная песчаниковая стена
+				DisplayName: Жемчужная скалистая песчаниковая стена
 				Tooltip: ""
 			}
 
@@ -1263,12 +1292,12 @@ Mods: {
 
 			MirageDust: {
 				DisplayName: Миражная пыль
-				Tooltip: Можно рассыпать на пол, создавая столб призрачной пыли
+				Tooltip: Можно разместить на блок, чтобы создать столб призрачной пыли
 			}
 
 			NautilusCrossingTheDunesItem: {
-				DisplayName: Картина «Наутилус, пересекающий дюны»
-				Tooltip: «Х. Вин»
+				DisplayName: Картина «Наутилус на песчаном перевале»
+				Tooltip: «Г. Вин»
 			}
 
 			RockySandstoneWallItem: {
@@ -1282,13 +1311,13 @@ Mods: {
 			}
 
 			SandstoneCampfireSpectral: {
-				DisplayName: Спектральный песчаниковый костёр
+				DisplayName: Призрачный песчаниковый костёр
 				Tooltip: "{$ItemTooltip.Campfire}"
 			}
 
 			SandstonePillar: {
 				DisplayName: Песчаниковая колонна
-				Tooltip: Можно изменять узор трещин молотком
+				Tooltip: Ударьте молотом, чтобы изменить узор трещин
 			}
 
 			SandyTent: {
@@ -1297,22 +1326,22 @@ Mods: {
 			}
 
 			ScourgekillerPainting: {
-				DisplayName: Картина «Бич-убийца»
-				Tooltip: «Обнаружена Дж. Дингом»
+				DisplayName: Скрижаль «Убийца бичей»
+				Tooltip: «Обнаружена Д. Дином»
 			}
 
 			ShatteredTabletPainting: {
 				DisplayName: Расколотая скрижаль
-				Tooltip: «Обнаружена Дж. Дингом»
+				Tooltip: «Обнаружена Д. Дином»
 			}
 
 			SpectralWater: {
 				DisplayName: Призрачная вода
 				Tooltip:
 					'''
-					Внутри клубятся духи
+					Содержит клубящихся духов
 					Можно использовать на поставленных игроками песчаниковых надгробиях, чтобы призывать призраков
-					Вы также можете использовать её на песчаниковых источниках света, чтобы заставить их гореть призрачным огнём
+					Её также можно использовать на песчаниковых источниках света, чтобы зажечь их призрачным огнём
 					'''
 			}
 
@@ -1387,22 +1416,22 @@ Mods: {
 			}
 
 			CrimsonTombstoneItem: {
-				DisplayName: Багровая надгробная плита
+				DisplayName: Багряная надгробная плита
 				Tooltip: ""
 			}
 
 			CrimsonGraveMarkerItem: {
-				DisplayName: Багровая могильная табличка
+				DisplayName: Багряная могильная табличка
 				Tooltip: ""
 			}
 
 			CrimsonHeadstoneItem: {
-				DisplayName: Багровое надгробие
+				DisplayName: Багряное надгробие
 				Tooltip: ""
 			}
 
 			CrimsonCrossGraveMarkerItem: {
-				DisplayName: Багровый могильный крест
+				DisplayName: Багряный могильный крест
 				Tooltip: ""
 			}
 
@@ -1632,7 +1661,7 @@ Mods: {
 			}
 
 			PearlwoodGraveMarkerItem: {
-				DisplayName: Могильная табличка из жемчужной древесины
+				DisplayName: Могильная табличка из жемчужного дерева
 				Tooltip: ""
 			}
 
@@ -1747,12 +1776,12 @@ Mods: {
 			}
 
 			SealedChamberMusicBoxItem: {
-				DisplayName: Музыкальная шкатулка (Запечатанная пещера)
+				DisplayName: Музыкальная шкатулка (Запечатанная пещера, «Sealed Chamber»)
 				Tooltip: ""
 			}
 
 			SirNautilusMusicBoxItem: {
-				DisplayName: Музыкальная шкатулка (Господин Наутилус, «Beating A Dead Horseman»)
+				DisplayName: Музыкальная шкатулка (Сэр Наутилус, «Beating A Dead Horseman»)
 				Tooltip: ""
 			}
 
@@ -1801,7 +1830,7 @@ Mods: {
 			}
 
 			WulfrumAntennaItem: {
-				DisplayName: Вульфрумовая антена
+				DisplayName: Вульфрумовая антенна
 				Tooltip: ""
 			}
 
@@ -1866,7 +1895,7 @@ Mods: {
 			}
 
 			WulfrumBulkDoorItem: {
-				DisplayName: Вульфрумовая грузовая дверь
+				DisplayName: Вульфрумовая затворная дверь
 				Tooltip: ""
 			}
 
@@ -1884,7 +1913,7 @@ Mods: {
 				DisplayName: Комплектующий вульфрумовый пластик
 				Tooltip:
 					'''
-					Вариант вульфрумового пластика, способный соединяться с большим количеством блоков
+					Вариант вульфрумового пластика, который лучше соединяться с соседними блоками
 					Пользуется популярностью у опытных строителей
 					'''
 			}
@@ -1898,8 +1927,8 @@ Mods: {
 				DisplayName: Вульфрумовый постер «Компьютер»
 				Tooltip:
 					'''
-					«Содержит целый терабайт оперативной памяти, всецельно использующийся для поисковой системы товаров Вульфрум Корпорейшен!
-					Предоставляется с заранее установленной последней версией “Wulfrum OS DX“»
+					«Содержит целый терабайт оперативной памяти, всецело использующийся для поисковой системы товаров Вульфрум Корпорейшен!
+					Предоставляется с заранее установленной последней версией “Wulfrum OS DX”»
 					'''
 			}
 
@@ -1987,8 +2016,8 @@ Mods: {
 				DisplayName: Вульфрумовый постер «Вращатель»
 				Tooltip:
 					'''
-					«Всё новое — это хорошо забытое старое! Погрузитесь в ностальгию прошлого с этой незабываемой классикой Вульфрум Корпорейшен!
-					Выдаётся беспластно за любую покупку в Вульфрум Корпорейшен»
+					«Всё новое — это хорошо забытое старое! Погрузитесь в ностальгию с этой незабываемой классикой Вульфрум Корпорейшен!
+					Выдаётся бесплатно за любую покупку в Вульфрум Корпорейшен»
 					'''
 			}
 
@@ -1998,12 +2027,12 @@ Mods: {
 			}
 
 			WulfrumHullItem: {
-				DisplayName: Вульфрумовая теплоизоляционная обшивка
-				Tooltip: «Не путать с вульфрумовой изоляционной обшивкой!»
+				DisplayName: Вульфрумовая корпусная обшивка
+				Tooltip: ""
 			}
 
 			WulfrumHullWallItem: {
-				DisplayName: Вульфрумовая теплоизоляционная обшивочная стена
+				DisplayName: Вульфрумовая корпусная обшивочная стена
 				Tooltip: ""
 			}
 
@@ -2032,7 +2061,7 @@ Mods: {
 			}
 
 			WulfrumModularChairItem: {
-				DisplayName: Вульфрумовый модульный стул
+				DisplayName: Вульфрумовое модульное кресло
 				Tooltip: ""
 			}
 
@@ -2046,7 +2075,7 @@ Mods: {
 			}
 
 			WulfrumOfficeChairItem: {
-				DisplayName: Вульфрумовый офисный стул
+				DisplayName: Вульфрумовый офисное кресло
 				Tooltip: ""
 			}
 
@@ -2128,7 +2157,7 @@ Mods: {
 				DisplayName: Вульфрумовый постер «Стиральная машина»
 				Tooltip:
 					'''
-					«Самая быстрая стирка в отрасли — или вернём деньги!
+					«Обещаем самую быструю стирку среди всех машин на рынке — или вернём деньги!
 					[c/EED202:ВНИМАНИЕ!] Не запускайте с незакреплёнными ремнями»
 					'''
 			}
@@ -2145,7 +2174,7 @@ Mods: {
 
 			WulfrumWorkshopItem: {
 				DisplayName: Вульфрумовая мастерская
-				Tooltip: Используется для создания особых предметов
+				Tooltip: "{$CommonItemTooltip.SpecialCrafting}"
 			}
 
 			WulfrumBigRotorItem: {
@@ -2159,11 +2188,11 @@ Mods: {
 			}
 
 			WulfrumLureItem: {
-				DisplayName: Вульфрумовая приманка
+				DisplayName: Вульфрумовый маячок
 				Tooltip:
 					'''
 					Излучает сигнал, приманивающий вульфрумовых роботов в течении {0} {^0:секунды;секунд}
-					Можно активировать только раз в день
+					Можно активировать только 1 раз в день
 					'''
 			}
 
@@ -2178,7 +2207,7 @@ Mods: {
 			}
 
 			WulfrumSmokingPipesItem: {
-				DisplayName: Дымящаяся вульфрумовая труба
+				DisplayName: Дымящая вульфрумовая труба
 				Tooltip: ""
 			}
 
@@ -2189,20 +2218,16 @@ Mods: {
 
 			BunkerWorkshopItem: {
 				DisplayName: Бункерная вульфрумовая мастерская
-				Tooltip: Используется для создания особых предметов
+				Tooltip: "{$CommonItemTooltip.SpecialCrafting}"
 			}
 
 			DullPlatingItem: {
-				DisplayName: Вульфрумовая изоляционная обшивка
-				Tooltip:
-					'''
-					Можно изменять вариант укладки молотком, удерживая ПКМ
-					«Не путать с вульфрумовой теплоизоляционной обшивкой!»
-					'''
+				DisplayName: Выцветшая вульфрумовая обшивка
+				Tooltip: Ударьте молотом, удерживая ПКМ, чтобы изменить стиль блока
 			}
 
 			DullPlatingWallItem: {
-				DisplayName: Вульфрумовая изоляционная обшивочная стена
+				DisplayName: Выцветшая вульфрумовая обшивочная стена
 				Tooltip: ""
 			}
 
@@ -2221,7 +2246,7 @@ Mods: {
 				Tooltip:
 					'''
 					Пропускает через себя только жидкости
-					«Идеально подходит для клеток в индустриальном стиле!»
+					«Идеально подходит для решёток в индустриальном стиле!»
 					'''
 			}
 
@@ -2250,7 +2275,7 @@ Mods: {
 				Tooltip:
 					'''
 					Можно разместить
-					Нажмите ВВЕРХ/ВНИЗ для регулировки изгиба цепи
+					Нажимайте клавиши ВВЕРХ/ВНИЗ, чтобы изменить изгиб цепи
 					'''
 			}
 
@@ -2283,8 +2308,8 @@ Mods: {
 				DisplayName: Моток проводов
 				Tooltip:
 					'''
-					Можно поставить на твёрдых блоках и светильниках
-					Нажмите ВВЕРХ/ВНИЗ, чтобы изменить изгиб провода
+					Можно поставить на твёрдых блоках и фонарях
+					Нажимайте клавиши ВВЕРХ/ВНИЗ, чтобы изменить изгиб провода
 					«Это что, Calamity Cables?»
 					'''
 			}
@@ -2310,7 +2335,7 @@ Mods: {
 			}
 
 			WulfrumLamppostItem: {
-				DisplayName: Вульфрумовая осветительная колонна
+				DisplayName: Вульфрумовый фонарный столб
 				Tooltip: ""
 			}
 
@@ -2321,7 +2346,7 @@ Mods: {
 
 			ScourgeSpineDebugPlacer: {
 				Tooltip: ""
-				DisplayName: Хребет бича (отладка)
+				DisplayName: Позвоночник бича (отладка)
 			}
 
 			DebugItem2: {
@@ -2363,213 +2388,228 @@ Mods: {
 			}
 
 			DustyBricksLichenItem: {
-				DisplayName: Мрачный лишайник
-				Tooltip: Может быть размещён на пыльных кирпичах
+				DisplayName: Блеклый лишайник
+				Tooltip: Можно разместить на пыльных кирпичах
 			}
 
 			CrabulonBossMaskAlt1: {
-				DisplayName: Грибная маска Крабулона
+				DisplayName: Маска грибного Крабулона
 				Tooltip: ""
 			}
 
 			CrabulonBossMaskAlt2: {
-				DisplayName: Заросшая маска Крабулона
+				DisplayName: Маска заросшего Крабулона
 				Tooltip: ""
 			}
 
 			SirNautilusTreasureBag: {
-				DisplayName: Мешок с сокровищами (Господин Наутилус)
+				DisplayName: Мешок с сокровищами (Сэр Наутилус)
 				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
 			}
 
 			SludgeSlap: {
-				// DisplayName: Sludge Slap
-				/* Tooltip:
+				DisplayName: Слизешлёп
+				Tooltip:
 					'''
-					Your summons will focus struck enemies
-					Strike enemies to cover them in slime
-					Slimed targets will create a slimeling when hit by summons
-					Landing strikes with the end of the whip creates extra slimelings
-					'The favored weapon of gel kings'
-					''' */
+					{$CommonItemTooltip.Whips}
+					Покрывает слизью поражённых врагов
+					Атаки миньонов по покрытым слизью врагам призывают слизнячков
+					Попадания по врагам кончиком хлыста призывают дополнительных слизнячков
+					«Излюбленное оружие гелевых королей»
+					'''
 			}
 
 			OpulentDartgun: {
-				// DisplayName: Opulent Dartgun
-				/* Tooltip:
+				DisplayName: Роскошный дротиковый пистолет
+				Tooltip:
 					'''
-					Hold <right> to Overdose
-					Tap <right> to fire a syringe that can Overdose enemies and allies
-					Overdose significantly buffs strength, but debuffs movement speed, drains health, and disables healing
-					Darts fired from this weapon while Overdosed will heal you and mitigate the side effects
-					''' */
+					Удерживайте ПКМ, чтобы получить передозировку
+					Нажмите ПКМ, чтобы выстрелить шприцем, вызывающим передозировку у поражённого врага или союзника
+					Передозировка увеличивает различные характеристики, но снижает скорость передвижения, предотвращает любое лечение и наносит постепенный урон
+					Попадания дротиками под действием передозировки восстанавливают здоровье и ослабляют негативные эффекты
+					'''
 			}
 
 			Geodecorn: {
-				// DisplayName: Geodecorn
-				// Tooltip: Summons a baby Geode Crawler
+				DisplayName: Жеодный жёлудь
+				Tooltip: Призывает маленького жеодного ползуна
 			}
 
 			SandstormSpriteBannerItem: {
-				// DisplayName: Sandstorm Sprite Banner
-				// Tooltip: Nearby Players get a bonus against: Sandstorm Sprite
+				DisplayName: Знамя духа песчаной бури
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.SandstormSprite.DisplayName}"
 			}
 
 			SandstoneAccentBrickItem: {
 				DisplayName: Акцентный песчаниковый кирпич
 				Tooltip:
 					'''
-					Вариант песчаникового кирпича, который лучше соединяется с другими блоками из песка
+					Вариант песчаникового кирпича, который лучше соединяется с соседними песчаными блоками
 					Пользуется популярностью у опытных строителей
 					'''
 			}
 
 			WulfrumBoomboxItem: {
-				// DisplayName: Wulfrum Boombox
-				// Tooltip: ""
+				DisplayName: Вульфрумовый бумбокс
+				Tooltip: ""
 			}
 
 			SandstormSpriteInABottle: {
-				// DisplayName: Sandstorm Sprite in a Bottle
-				// Tooltip: "'It restlessly twirls within'"
+				DisplayName: Дух песчаной бури в банке
+				Tooltip: «Беспокойно кружится внутри»
 			}
 
 			GemChimes: {
-				// DisplayName: Gem Chimes
-				/* Tooltip:
+				DisplayName: Самоцветные колокольчики
+				Tooltip:
 					'''
-					Shoots multicolored resonating soundwaves
-					Soundwaves tune enemies, making them match its color
-					Enemies attuned to the same color will resonate, causing them to take high damage
-					Soundwaves can attune multiple enemies near the end of their range
-					''' */
+					Выпускает разноцветные резонирующие звуковые волны
+					Волны настраивают задетых врагов на случайный цвет
+					Враги, настроенные на один и тот же цвет, начнут резонировать между собой, получая большое количество урона
+					Прямо перед рассеиванием волны могут настраивать на цвета сразу нескольких врагов одновременно
+					'''
 			}
 
 			GeodeCandy: {
-				// DisplayName: Geode Candy
-				/* Tooltip:
+				DisplayName: Жеодная карамель
+				Tooltip:
 					'''
 					{$BuffDescription.WellFed3}
-					Tastes like a rainbow!
-					Increases luck
-					''' */
+					Увеличивает удачу
+					«Попробуй радугу!»
+					'''
 			}
 
 			LuminousCreamSoup: {
-				// DisplayName: Luminous Cream Soup
-				/* Tooltip:
+				DisplayName: Люминесцентный крем-суп
+				Tooltip:
 					'''
 					{$BuffDescription.WellFed2}
-					[c/5167ff:'I'm cooking a soup that has 33 unknown mushrooms in it.]
-					[c/5167ff:It's the most poisonous soup I've ever created and the fumes are intense. ]
-					[c/5167ff:The mushroom types are deadly dapperlings, destroying angels and death caps.]
-
-					[c/5167ff:Wish me luck when it comes time to eat it, it'll be an experience worth having.']
-					''' */
+					[c/5167ff:«Я приготовил суп из 33 различных видов грибов.]
+					[c/5167ff:Это самый ядовитый суп, который я когда либо готовил, и пары от него исходят очень едкие.]
+					[c/5167ff:В его составе есть такие грибы как лепиота коричнево-красная, мухомор резкий и белая поганка.]
+					[c/5167ff:Когда придёт время его попробовать, пожелайте мне удачи. Это будет незабываемый опыт.»]
+					'''
 			}
 
 			StormfriedIceCream: {
-				// DisplayName: Stormfried Ice Cream
-				/* Tooltip:
+				DisplayName: Электрообжаренное мороженное
+				Tooltip:
 					'''
 					{$BuffDescription.WellFed3}
-					Somehow, fried by the lightning.
-					''' */
+					Даёт эффект электроклеток
+					«Пожарено с помощью молнии, что бы это ни значило»
+					'''
 			}
 
 			WulfrumBrandCereal: {
-				// DisplayName: Wulfrum Brand Cereal
-				/* Tooltip:
+				DisplayName: Фирменные вульфрумовые хлопья
+				Tooltip:
 					'''
 					{$BuffDescription.WellFed}
-					'Constitutes 1500% of your recommended Wulfrum intake!'
-					Decreases incoming damage from Wulfrum enemies and slows their attacks
-					''' */
+					«Содержит 1500% от рекомендуемой нормы вульфрума!»
+					Снижает скорость атаки вульфрумовых роботов и получаемый от них урон
+					'''
 			}
 
 			SpelunkerScarabBannerItem: {
-				// DisplayName: Spelunker Scarab Banner
-				// Tooltip: Nearby Players get a bonus against: Spelunker Scarab
+				DisplayName: Знамя скарабея-валунщика
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.SpelunkerScarab.DisplayName}"
 			}
 
 			SuperchargedDart: {
-				// DisplayName: Supercharged Dart
-				/* Tooltip:
+				DisplayName: Сверхзаряженный дротик
+				Tooltip:
 					'''
-					Electrocutes nearby enemies on impact
-					Splits damage amongst electrocuted targets
-					''' */
+					Бьёт током ближайших врагов при контакте с врагом или поверхностью
+					Наносимый урон распределяется между поражёнными током целями
+					'''
 			}
 
 			SkyDart: {
-				// DisplayName: Raptor Dart
-				/* Tooltip:
+				DisplayName: Соколиный дротик
+				Tooltip:
 					'''
-					Accelerates and deals more damage as it travels
-					Gently homes towards enemies
-					''' */
+					Чем больше времени дротик проводит в воздухе, тем больше его урон и тем быстрее он летит
+					Имеет слабую самонаводку
+					'''
 			}
 
 			BlizzardSpriteBannerItem: {
-				// DisplayName: Blizzard Sprite Banner
-				// Tooltip: Nearby Players get a bonus against: Blizzard Sprite
+				DisplayName: Знамя духа метели
+				Tooltip: "{$CommonItemTooltip.BannerBonus}{$NPCs.BlizzardSprite.DisplayName}"
 			}
 
 			BlizzardSpriteInABottle: {
-				// DisplayName: Blizzard Sprite in a Bottle
-				// Tooltip: "'It hums in a hushed voice within the bottle'"
+				DisplayName: Дух метели в банке
+				Tooltip: «Внутри банки слышится его тихое жужжание»
 			}
 
 			DrownedScriptures: {
-				// DisplayName: Drowned Scriptures
-				/* Tooltip:
+				DisplayName: Поглощённый манускрипт
+				Tooltip:
 					'''
-					Conjures explosive mines that afflict a curse
-					<right> to unleash an Abyssal Horror to devour the accursed
-					The Horror gains speed and strength the more enemies it strikes
-					'The text inside writhes and contorts as you read it...'
-					''' */
+					Выпускает взрывные шары, накладывающие проклятье
+					Нажмите ПКМ, чтобы призвать Ужас бездны, пожирающий проклятых врагов
+					Чем больше врагов Ужас бездны атакует, тем сильнее и быстрее он становится
+					«Содержащийся текст искажается по мере чтения...»
+					'''
 			}
 
 			IceHat: {
-				// DisplayName: Blizzard Hat
-				/* Tooltip:
+				DisplayName: Шляпа метели
+				Tooltip:
 					'''
-					{0}% increased magic critical strike chance
-					Double tap {1} to encase yourself in a slippery block of ice
-					''' */
+					Увеличивает шанс магического критического удара на {0}%
+					Дважды нажмите клавишу {1}, чтобы заключить себя в скользкий кубик льда
+					'''
 			}
 
 			SackOfInfiniteGuns: {
-				// DisplayName: Sack of Infinite Guns
-				// Tooltip: Launches a gun that fires sporadically at nearby enemies on hit
+				DisplayName: Мешок бесконечных пистолетов
+				Tooltip: Выпускает пистолеты, выстреливающие в ближайших врагов при контакте с врагом или поверхностью
 			}
 
 			YoblinBucket: {
-				// DisplayName: Bucket of Yoblins
-				/* Tooltip:
+				DisplayName: Ведро с йоблинами
+				Tooltip:
 					'''
-					Pours out fragile Yoblins to fight for you
-					Yoblins only take a fraction of a full minion slot
-					''' */
+					Высыпает хрупких йоблинов сражаться за вас
+					Каждый йоблин занимает только маленькую часть от одного слота миньонов
+					'''
 			}
 
 			WulfrumVoiceBox: {
-				// DisplayName: Wulfrum Voicebox
-				/* Tooltip:
+				DisplayName: Вульфрумовый голосовой аппарат
+				Tooltip:
 					'''
-					Changes your voice
-					'Great for impersonating cheap junk!'
-					''' */
+					Изменяет ваш голос
+					«Отлично подходит для подражания звукам дешёвого хлама!»
+					'''
 			}
 
 			CoraletiSpear: {
-				// DisplayName: Coraleti Spear
-				/* Tooltip:
+				DisplayName: Кораллитовое копьё
+				Tooltip:
 					'''
-					Striking enemies causes the spear to grow
-					At max growth, the spear will shatter into lingering coral fragments
-					''' */
+					Попадания по врагам заставляют копьё постепенно увеличиваться в размерах
+					Достигнув максимального размера, копьё расколется на несколько коралловых осколков
+					'''
+			}
+
+			ScourgeVsScarabTrophyItem: {
+				// DisplayName: Scourge VS Scarab Trophy
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabRelicItem: {
+				// DisplayName: Scourge VS Scarab Relic
+				// Tooltip: ""
+			}
+
+			ScourgeVsScarabMusicBoxItem: {
+				// DisplayName: Music Box (Sunbolt Showdown)
+				// Tooltip: ""
 			}
 		}
 
@@ -2586,13 +2626,13 @@ Mods: {
 			CrabulonSporeBomb.DisplayName: Споровый бутон
 			CrabulonThrownSporeBomb.DisplayName: Споровый бутон
 			PeekingCrabulon.DisplayName: Крабулон
-			SirNautilus.DisplayName: Господин Наутилус
-			SirNautilusPassive.DisplayName: Господин Наутилус
-			ASTARCRAWLER.DisplayName: АСТАР ПОЛЗУН
-			Potlet.DisplayName: Горшочничек
+			SirNautilus.DisplayName: Сэр Наутилус
+			SirNautilusPassive.DisplayName: Сэр Наутилус
+			ASTARCRAWLER.DisplayName: ""
+			Potlet.DisplayName: Горшочек
 			GeodeCrawler.DisplayName: Жеодовый ползун
 			CloudSprite.DisplayName: Облачный дух
-			WulfrumGrappler.DisplayName: Вульфрумовый цеплятель
+			WulfrumGrappler.DisplayName: Вульфрумовый зацепщик
 			WulfrumMagnetizer.DisplayName: Вульфрумовый магнетизёр
 			WulfrumMortar.DisplayName: Вульфрумовый миномётчик
 			WulfrumNexus.DisplayName: Вульфрумовый узел связи
@@ -2600,9 +2640,10 @@ Mods: {
 			WulfrumRover.DisplayName: Вульфрумовый скиталец
 			WulfrumElevatorPlatform.DisplayName: ""
 			RustyWulfrumElevatorPlatform.DisplayName: ""
-			// SandstormSprite.DisplayName: Sandstorm Sprite
-			// SpelunkerScarab.DisplayName: Spelunker Scarab
-			// BlizzardSprite.DisplayName: Blizzard Sprite
+			SandstormSprite.DisplayName: Дух песчаной бури
+			SpelunkerScarab.DisplayName: Скарабей-валунщик
+			BlizzardSprite.DisplayName: Дух метели
+			// ScourgeVsScarab.DisplayName: Desert Scourge & Scarabeus
 		}
 
 		Buffs: {
@@ -2613,12 +2654,12 @@ Mods: {
 
 			BlowpipeAcid: {
 				DisplayName: Кислота
-				Description: Защита снижена на 2 ед.
+				Description: Защита снижена на 5 ед.
 			}
 
 			BlowpipeLeech: {
 				DisplayName: Нейротоксин
-				Description: Потеря здоровья
+				Description: Вы теряете здоровье
 			}
 
 			BlowpipeRegen: {
@@ -2637,8 +2678,8 @@ Mods: {
 			}
 
 			ScourgePoison: {
-				DisplayName: Яд бича
-				Description: Нанесение сильного урона внутренним органам
+				DisplayName: Отравление бича
+				Description: Сильный урон по внутренним органам
 			}
 
 			WulfrumDroidBuff: {
@@ -2647,23 +2688,23 @@ Mods: {
 			}
 
 			CrabSpiritBuff: {
-				DisplayName: Дух грязекраба
+				DisplayName: Дух грязевого краба
 				Description: Его панцирь пробьют лишь самые сокрушительные удары
 			}
 
 			FungalSurge: {
 				DisplayName: Грибной прилив сил
-				Description: Значительно увеличивает все характеристики
+				Description: Все характеристики значительно увеличены
 			}
 
 			InfestationDOT: {
 				DisplayName: Заражён!
-				Description: Сухожилия скручиваются, меняя плоть
+				Description: Сухожилия скручиваются, меняя форму вашего тела
 			}
 
 			InkyCapGuardianBuff: {
 				DisplayName: Страж в чернильной шапочке
-				Description: Просто крохотный грибок... или нет?
+				Description: Просто крохотный грибочек... или нет?
 			}
 
 			InkyCapSpores: {
@@ -2673,20 +2714,20 @@ Mods: {
 
 			WarpPodFleshWeaving: {
 				DisplayName: Плетение плоти
-				Description: Плоть становится спорами, споры — плотью
+				Description: Плоть становится спорами, а споры — плотью
 			}
 
 			Potted: {
-				DisplayName: Заточение
+				DisplayName: Загоршочен
 				Description: Ваше склизкое тело болтается в проклятом горшке
 			}
 
 			TarsMark: {
-				DisplayName: Метка дёгтя
+				DisplayName: Клеймо дёгтя
 				Description:
 					'''
 					Дёготь пульсирует в ваших венах...
-					Сопротивление урону увеличено на 
+					Весь наносимый урон снижен на 
 					'''
 			}
 
@@ -2694,24 +2735,24 @@ Mods: {
 				DisplayName: Ненасытный голод
 				Description:
 					'''
-					Эффекты баффов от еды усилены
+					Все баффы от еды усилены
 					Вас больше не рвёт... пока что
 					'''
 			}
 
 			TinyScourgePetBuff: {
 				DisplayName: Крошка бич
-				Description: Видит цель только перед собой
+				Description: Страдает туннельным зрением
 			}
 
 			BrambleMinionBuff: {
-				DisplayName: Шквал перекати-поле
-				Description: Вас защищают перекати-поле
+				DisplayName: Шквал перекати-поля
+				Description: Вас защищают перекати-поля
 			}
 
 			MarniteLiftBuff: {
-				DisplayName: Марнитовый лифт
-				Description: А ты вообще..?
+				DisplayName: Мранитовый подъёмник
+				Description: Вы летите на подъёмнике
 			}
 
 			ArmoredSignathionBuff: {
@@ -2724,73 +2765,77 @@ Mods: {
 			}
 
 			GhostlySeasaddleBuff: {
-				DisplayName: Велоцикамп
-				Description: Маленький... или это Наутилус ездил на гиганте?
+				DisplayName: Верховой велоцикампус
+				Description: Такой кроха... или это Наутилус ездил на гиганте?
 			}
 
 			LittleDragonfishBuff: {
-				DisplayName: Малая рыба-дракон
+				DisplayName: Маленькая рыба-дракон
 				Description: Не имеет отношения к великим морским драконам
 			}
 
 			OpulentInjectionBuff: {
-				// Description: You are much more powerful, but constantly lose health and speed!
-				// DisplayName: Overdosed
+				Description: Вы стали намного сильнее, но теряете здоровье и скорость!
+				DisplayName: Передозировка
 			}
 
 			GeodecornBuff: {
-				// DisplayName: Smeebo
-				// Description: Smeebo is following you
+				DisplayName: Смибо
+				Description: За вами следует Смибо
 			}
 
 			SludgeSlapNPCDebuff: {
-				// DisplayName: Sludged
-				// Description: Covered in slimy sludge
+				DisplayName: Слизистый
+				Description: Вы покрыты скользкой слизью
 			}
 
 			SludgeSlapSlimelingBuff: {
-				// DisplayName: Slimelings
-				// Description: Loyal yet puny minions
+				DisplayName: Слизнячки
+				Description: Верные, но хилые миньоны
 			}
 
 			GemChimesNPCDebuff: {
-				// DisplayName: Resonating
-				// Description: Vibrating at a dangerous frequency
+				DisplayName: Резонанс
+				Description: Вы колеблетесь на опасных частотах
 			}
 
 			WhiskedDebuff: {
-				// DisplayName: Whisked
-				// Description: Increased fall damage
+				DisplayName: Взбитый
+				Description: Урон от падения увеличен
 			}
 
 			BrandAmbassadorBuff: {
-				// DisplayName: Brand Ambassador
-				// Description: Wulfrum enemies only hit half as hard, and have longer windups
+				DisplayName: Представитель бренда
+				Description:
+					'''
+					Получаемый урон от вульфрумовых роботов снижен вдвое
+					Скорость атаки вульфрумовых роботов снижена
+					'''
 			}
 
 			ElectrifiedBloodBuff: {
-				// DisplayName: Electrified Blood
-				// Description: Retaliate with electric discharges upon taking damage
+				DisplayName: Электрофицированная кровь
+				Description: Атаковавший вас враг получит удар электрическим разрядом
 			}
 
 			DrownedScripturesNPCDebuff: {
-				// DisplayName: Abyssal Mark
-				// Description: It's Coming...
+				DisplayName: Клеймо бездны
+				Description: Оно приближается...
 			}
 
 			Encased: {
-				// DisplayName: Encased
-				// Description: You're encased in a block of ice
-				/* SetBonusDescription:
+				DisplayName: Заключённый
+				Description: Вы заключены в кубике льда
+				SetBonusDescription:
 					'''
-					You're encased in a block of ice
-					Increased mana regeneration
-					''' */
+					Вы заключены в кубике льда
+					Регенерация маны увеличена
+					'''
 			}
 
 			YoblinBucketBuff: {
-				// DisplayName: Yoblins
-				// Description: Straight up Yoblin it
+				DisplayName: Йоблины
+				Description: Мы немножечко йобланим
 			}
 		}
 	}

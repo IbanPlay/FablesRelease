@@ -310,7 +310,7 @@ namespace CalamityFables.Content.Items.Wulfrum
 
         public bool Active => PingTimer > 0;
 
-        public BlendState BlendState => BlendState.Additive;
+        public BlendState BlendState => CustomBlendStates.AdditiveNoAlpha;
 
         public bool TryAddPing(Vector2 position, Player pinger)
         {

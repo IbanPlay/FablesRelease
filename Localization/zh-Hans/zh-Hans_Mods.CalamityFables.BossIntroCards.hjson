@@ -8,6 +8,11 @@ DesertScourge: {
 	Title: 贪食外壳
 }
 
+ScourgeVsScarab: {
+	// Name: Scourge VS Scarab
+	// Title: Serpent Devouring The Sun
+}
+
 Crabulon: {
 	Name: 菌生蟹
 	Title: 被控躯壳

@@ -149,6 +149,18 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             Despawning = 130,
 
             ManualControl = 140,
+
+            CutsceneDuoFightStart = 150,
+
+            DuoFightFlungUp = 160,
+            DuoFightFlungUpDigDown,
+            DuoFightFlungUpRecoilOnLanding,
+
+            DuoFightReachingForScarab = 170,
+            DuoFightReachingForScarabShortHop,
+            DuoFightReachingForScarabHugeLunge,
+
+            DuoFightArcingSlam = 180,
         }
 
         public ActionState AIState {
@@ -279,18 +291,19 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         {
             SoundHandler.ModifyMusicChoiceEvent += SelectMusic;
             FablesNPC.ModifyBossMapIconDrawingEvent += FadeMapIcon;
-
-            On_NPC.ScaleStats_UseStrengthMultiplier += MakeDSHealthConstant;
+            FablesNPC.ModifyJourneyStatScalingEvent += MakeDSHealthConstant;
 
             if (UpdateLifeRegenMethod != null)
                 RemoveDOTOnSegmentsHook = new Hook(UpdateLifeRegenMethod, (hook_UpdateLifeRegen)SegmentsIgnoreDOT);
 
             LoadTextures();
+            LoadDuoFight();
             if (!Main.dedServ)
                 LoadGores();
             FablesUtils.AutoloadCommonBossDrops(Name, "Desert Scourge", AssetDirectory.DesertScourgeDrops, out MaskType, out TrophyType, out RelicType, out BossBagType, out TreasureBag, true);
             FablesGeneralSystemHooks.LogBossChecklistEvent += AddToChecklist;
         }
+
         private void AddToChecklist(Mod bossChecklist)
         {
             var collectibleDrops = new List<int>()
@@ -336,6 +349,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             };
 
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, drawModifiers);
+            LoadDuoFight();
         }
 
         public override void SetDefaults()
@@ -359,6 +373,13 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             NPC.DeathSound = HeadPopSound;
             NPC.netAlways = true;
             segmentPositions = new Vector2[SegmentCount];
+
+            segmentPositions[0] = NPC.Center;
+            for (int i = 1; i < segmentPositions.Length; i++)
+            {
+                segmentPositions[i] = segmentPositions[i - 1] - new Vector2(NPC.width, 0).RotatedBy(NPC.rotation);
+            }
+
             segmentDamage = new float[SegmentCount];
 
             if (Main.getGoodWorld)
@@ -401,7 +422,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         }
 
         //Avoids DS's health being way too high or too low. It shouldn't scale as much in journey
-        private void MakeDSHealthConstant(On_NPC.orig_ScaleStats_UseStrengthMultiplier orig, NPC self, float strength)
+        private void MakeDSHealthConstant(NPC self, ref float strength)
         {
             if (self.type == Type || self.type == ModContent.NPCType<DesertScourgeHitbox>())
             {
@@ -412,9 +433,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             }
 
             if (self.type == ModContent.NPCType<GroundBeef>() || self.type == ModContent.NPCType<ScourgeFlesh>())
-                return;
-
-            orig(self, strength);
+                strength = 1;
         }
 
         public static void SegmentsIgnoreDOT(orig_UpdateLifeRegen orig, NPC n, ref int damage)
@@ -447,7 +466,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             }
 
             AIState = ActionState.CutsceneFightStart;
-            SpawnHitboxes();
+
+            int realLifeParent = NPC.whoAmI;
+            CheckDuoFightStart(source, ref realLifeParent);
+            SpawnHitboxes(realLifeParent);
         }
         #endregion
 
@@ -473,9 +495,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             return base.PreAI();
         }
 
+        private bool _updateSegments;
         public override void AI()
         {
-            if (NPC.dontTakeDamage && AIState != ActionState.CutsceneFightStart && AIState != ActionState.CutsceneDeath)
+            if (NPC.dontTakeDamage && AIState != ActionState.CutsceneFightStart && AIState != ActionState.CutsceneDeath && (!FightingScarabeus || scarabFightManager.CurrentState != ScourgeVsScarab.AIState.DeathAnim))
                 SetDontTakeDamage(false);
 
             //Not targetable if unnagroed
@@ -489,7 +512,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             float rotationAmount = 0.01f;
             float velocityWiggle = 0.2f;
             float velocityWiggleFrequency = 4f;
-            bool updateSegments = true;
+            _updateSegments = true;
             bool insideTiles;
             bool onlyInsideTopSurfaces;
             bool swapToNextAttack = false;
@@ -526,6 +549,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             else
                 NPC.damage = Stat_ContactDamage;
 
+            //Reduced contact damage when fighting scarab and idling
+            if (FightingScarabeus && AIState == ActionState.IdleMovement)
+                NPC.damage = (int)(NPC.damage * 0.33f);
+
             //Apply master & expert multipliers
             if (Main.masterMode)
                 NPC.damage = (int)(NPC.damage * Stat_ContactDamageMasterMultiplier);
@@ -536,11 +563,11 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             swapToNextAttack = ActBasedOnSubstate(insideTiles, onlyInsideTopSurfaces, ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency);
 
             if (AIState == ActionState.ManualControl)
-                ManualControlBehavior(ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency, ref updateSegments);
+                ManualControlBehavior(ref rotationAmount, ref rotationFade, ref velocityWiggle, ref velocityWiggleFrequency, ref _updateSegments);
 
             if (NPC.velocity != Vector2.Zero)
                 NPC.velocity = NPC.velocity.RotatedBy((float)Math.Sin(Main.GlobalTimeWrappedHourly * velocityWiggleFrequency) * velocityWiggle / NPC.velocity.Length());
-            if (updateSegments)
+            if (_updateSegments)
                 UpdateSegmentPositions(rotationFade, rotationAmount);
 
             if (swapToNextAttack)
@@ -606,10 +633,13 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         #endregion
 
         #region hitboxes, iframes, and death
-        public void SpawnHitboxes()
+        public void SpawnHitboxes(int realLifeLink = -1)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
                 return;
+
+            if (realLifeLink < 0)
+                realLifeLink = NPC.whoAmI;
 
             int lastHitbox = 0;
             int hitbox = 0;
@@ -622,7 +652,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 if (i == 1)
                     nextHitbox = hitbox;
 
-                Main.npc[hitbox].realLife = NPC.whoAmI;
+                Main.npc[hitbox].realLife = realLifeLink;
                 Main.npc[hitbox].ai[0] = NPC.whoAmI;
                 Main.npc[hitbox].ai[2] = i;
 
@@ -706,6 +736,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             {
                 SetDontTakeDamage(true);
                 NPC.life = 1;
+                RecursivelyKeepSegmentsAlive(nextHitbox);
                 AttackTimer = 0f;
                 AIState = ActionState.CutsceneDeath;
                 NPC.RemoveBuff(ModContent.BuffType<ScourgePoison>());
@@ -760,6 +791,8 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         public void UpdateSegmentPositions(float rotationFade, float rotationAmount)
         {
             segmentPositions[0] = NPC.Center + NPC.velocity;
+            if (rotationFade <= 0)
+                rotationFade = 0.01f;
 
             Vector2 rotationGoal = Vector2.Zero;
             if (ForceRotation)
@@ -1042,6 +1075,9 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 )
                 return false;
 
+            if (FightingScarabeus && AIState == ActionState.IdleMovement)
+                cooldownSlot = ImmunityCooldownID.Bosses;
+
             return base.CanHitPlayer(target, ref cooldownSlot);
         }
 
@@ -1125,6 +1161,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             writer.Write(distanceDespawnTimer);
             writer.WriteVector2(movementTarget);
             writer.WriteVector2(rotationAxis);
+            SyncDuoFightStuff(writer);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
@@ -1134,6 +1171,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             distanceDespawnTimer = reader.ReadInt32();
             movementTarget = reader.ReadVector2();
             rotationAxis = reader.ReadVector2();
+            SyncDuoFightStuff(reader);
         }
 
         #region Loot

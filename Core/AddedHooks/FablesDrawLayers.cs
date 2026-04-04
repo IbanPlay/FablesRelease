@@ -190,9 +190,14 @@ namespace CalamityFables.Core
         /// Example useage: Pixelated primitives that are set to <see cref="DrawhookLayer.BehindTiles"/>, such as desert scourge's lightning streaks
         /// </summary>
         public static event Action DrawThingsBehindSolidTilesEvent;
-        private void DrawBehindTiles(On_Main.orig_DoDraw_Tiles_Solid orig, Main self)
+        public static void DrawThings_BehindSolidTilesAboveBackgroundNPCs()
         {
             DrawThingsBehindSolidTilesEvent?.Invoke();
+        }
+
+        private void DrawBehindTiles(On_Main.orig_DoDraw_Tiles_Solid orig, Main self)
+        {
+            DrawThings_BehindSolidTilesAboveBackgroundNPCs();
             orig(self);
         }
 
@@ -214,10 +219,12 @@ namespace CalamityFables.Core
         /// Example useage: Pixelated primitives that are set to <see cref="DrawhookLayer.AboveNPCs"/>, such as the lightning arcs of the ampstring bow
         /// </summary>
         public static event Action DrawThingsAboveNPCsEvent;
+        public static void DrawThings_AboveNPCs() => DrawThingsAboveNPCsEvent?.Invoke();
+
         private void DrawHook_AboveNPCs(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
         {
-            orig(self);
-            DrawThingsAboveNPCsEvent?.Invoke();
+            orig(self); 
+            DrawThings_AboveNPCs();
         }
 
 

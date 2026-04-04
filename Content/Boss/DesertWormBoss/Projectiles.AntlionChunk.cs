@@ -13,11 +13,6 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         internal PrimitiveTrail TrailDrawer;
         private List<Vector2> cache;
 
-        public override void SetStaticDefaults()
-        {
-            DisplayName.SetDefault("Antlion Chunk");
-        }
-
         public override void SetDefaults()
         {
             Projectile.width = 20;
@@ -159,15 +154,48 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         }
     }
 
+    public class GunkChunk : AntlionChunk
+    {
+        public override string Texture => AssetDirectory.DesertScourge + "GunkChunks";
+        public override int VariantCount => 3;
+
+        public override void DoDust()
+        {
+            if (Main.rand.NextBool(7))
+            {
+                Dust dusty = Dust.NewDustDirect(Projectile.position, Projectile.width, Projectile.height, Main.rand.NextBool() ? 256 : 4, 0, 0, 100);
+                dusty.scale = Main.rand.NextFloat(0.8f, 1.5f);
+                dusty.velocity = -Projectile.velocity.SafeNormalize(Vector2.Zero) * Main.rand.NextFloat(0.5f, 2f);
+                dusty.noLight = true;
+                dusty.noGravity = !Main.rand.NextBool(6);
+
+                if (dusty.type == 4)
+                    dusty.color = new Color(80, 170, 40, 120);
+            }
+        }
+
+        public override void OnKill(int timeLeft)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                Dust dusty = Dust.NewDustDirect(Projectile.position, Projectile.width, Projectile.height, Main.rand.NextBool() ? 256 : 4, 0, 0, 100);
+                dusty.scale = Main.rand.NextFloat(1.2f, 2.5f);
+                dusty.velocity = Main.rand.NextVector2Circular(4f, 4f) - Vector2.UnitY * 4f;
+                dusty.noLight = true;
+                dusty.noGravity = !Main.rand.NextBool(6);
+
+                if (dusty.type == 4)
+                    dusty.color = new Color(80, 170, 40, 120);
+            }
+
+            SoundEngine.PlaySound(DesertScourge.PreyBelchDebrisImpactSound, Projectile.Center);
+        }
+    }
+
     public class StormlionChunk : AntlionChunk
     {
         public override string Texture => AssetDirectory.DesertScourge + "StormlionChunks";
         public override int VariantCount => 4;
-
-        public override void SetStaticDefaults()
-        {
-            DisplayName.SetDefault("Stormlion Chunk");
-        }
 
         public override void SetDefaults()
         {
@@ -177,26 +205,6 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             Projectile.hostile = true;
             Projectile.timeLeft = 600;
             Projectile.rotation = Main.rand.NextFloat(MathHelper.TwoPi);
-        }
-
-
-        public override void ManageTrail()
-        {
-            base.ManageTrail();
-        }
-
-        public override float WidthFunction(float completion)
-        {
-            return 16f * (float)Math.Pow(completion, 0.6f);
-        }
-
-        public override Color ColorFunction(float completion)
-        {
-            Color baseColor = base.ColorFunction(completion);
-            byte baseAlpha = baseColor.A;
-            baseColor = Color.Lerp(baseColor, Color.MediumTurquoise, 0.12f + 0.4f * (float)Math.Pow(completion, 4f));
-
-            return baseColor with { A = baseAlpha };
         }
 
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
@@ -211,6 +219,20 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 }
             }
             return base.TileCollideStyle(ref width, ref height, ref fallThrough, ref hitboxCenterFrac);
+        }
+
+        public override float WidthFunction(float completion)
+        {
+            return 16f * (float)Math.Pow(completion, 0.6f);
+        }
+
+        public override Color ColorFunction(float completion)
+        {
+            Color baseColor = base.ColorFunction(completion);
+            byte baseAlpha = baseColor.A;
+            baseColor = Color.Lerp(baseColor, Color.MediumTurquoise, 0.12f + 0.4f * (float)Math.Pow(completion, 4f));
+
+            return baseColor with { A = baseAlpha };
         }
 
         public override void DoDust()
@@ -277,7 +299,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     dusty.color = new Color(80, 170, 40, 120);
             }
 
-            SoundEngine.PlaySound(DesertScourge.PreyBelchStormDebrisImpactSound, Projectile.Center);
+            SoundEngine.PlaySound(DesertScourge.PreyBelchDebrisImpactSound, Projectile.Center);
         }
 
         public override bool PreDraw(ref Color lightColor)

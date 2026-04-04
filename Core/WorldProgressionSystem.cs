@@ -30,6 +30,20 @@ namespace CalamityFables.Core
                 ParasiteCoreSystem.CalamityCrabulonDownedProperty?.SetValue(null, value);
             }
         }
+
+        private static bool defeatedDesertKaijuDuel = false;
+        public static bool DefeatedScourgeVsScarab
+        {
+            get => defeatedDesertKaijuDuel;
+            set
+            {
+                if (!value)
+                    defeatedDesertKaijuDuel = false;
+                else
+                    NPC.SetEventFlagCleared(ref defeatedDesertKaijuDuel, -1);
+            }
+        }
+
         public static int crabulonsDefeated = 0;
         public static bool encounteredCrabulon = false;
 
@@ -44,6 +58,7 @@ namespace CalamityFables.Core
         public override void SaveWorldData(TagCompound tag)
         {
             tag["defeatedDesertScourge"] = defeatedDesertScourge;
+            tag["defeatedScourgeVsScarab"] = defeatedDesertKaijuDuel;
             tag["defeatedCrabulon"] = defeatedCrabulon;
             tag["crabulonsDefeated"] = crabulonsDefeated;
             tag["encounteredCrabulon"] = encounteredCrabulon;
@@ -52,6 +67,7 @@ namespace CalamityFables.Core
         public override void LoadWorldData(TagCompound tag)
         {
             defeatedDesertScourge = tag.GetOrDefault<bool>("defeatedDesertScourge");
+            defeatedDesertKaijuDuel = tag.GetOrDefault<bool>("defeatedScourgeVsScarab");
             defeatedCrabulon = tag.GetOrDefault<bool>("defeatedCrabulon");
             if (tag.TryGet("crabulonsDefeated", out int crabKills))
                 crabulonsDefeated = crabKills;
@@ -62,6 +78,7 @@ namespace CalamityFables.Core
         {
             writer.WriteFlags(
                 defeatedDesertScourge,
+                defeatedDesertKaijuDuel,
                 defeatedCrabulon,
                 encounteredCrabulon);
 
@@ -72,6 +89,7 @@ namespace CalamityFables.Core
         {
             reader.ReadFlags(
                 out defeatedDesertScourge,
+                out defeatedDesertKaijuDuel,
                 out defeatedCrabulon,
                 out encounteredCrabulon);
             crabulonsDefeated = reader.ReadInt32();

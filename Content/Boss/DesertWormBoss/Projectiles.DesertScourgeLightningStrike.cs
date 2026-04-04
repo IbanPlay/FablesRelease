@@ -265,7 +265,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
 
             //Draw the trail
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.Begin(SpriteSortMode.Immediate, CustomBlendStates.AdditiveNoAlpha, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
 
             Effect effect = AssetDirectory.PrimShaders.TaperedTextureMap;
             effect.Parameters["time"].SetValue(0f);

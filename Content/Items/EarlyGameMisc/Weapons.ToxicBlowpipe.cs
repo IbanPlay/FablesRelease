@@ -804,7 +804,7 @@ namespace CalamityFables.Content.Items.EarlyGameMisc
             foreach (Player player in Main.ActivePlayers)
             {
                 // Check the team so it doesnt heal an enemy player
-                if (player.InOpposingTeam(Projectile.GetOwner()))
+                if (Projectile.TryGetOwner(out var owner) && player.InOpposingTeam(owner))
                     continue;
 
                 if (FablesUtils.AABBvCircle(player.Hitbox, Projectile.Center, 150f + 30f * Projectile.timeLeft / 80f))

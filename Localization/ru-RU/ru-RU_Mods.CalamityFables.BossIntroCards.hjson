@@ -1,11 +1,16 @@
 SirNautilus: {
-	Name: Господин Наутилус
+	Name: Сэр Наутилус
 	Title: «Ан гард!»
 }
 
 DesertScourge: {
 	Name: Пустынный бич
 	Title: Ненасытная оболочка
+}
+
+ScourgeVsScarab: {
+	// Name: Scourge VS Scarab
+	// Title: Serpent Devouring The Sun
 }
 
 Crabulon: {

@@ -27,6 +27,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
             DesertScourge scrouge = npc.ModNPC as DesertScourge;
 
+            //If its a duo fight leave it to itself
+            if (scrouge.scarabFightManager != null)
+                return;
+
             //When it's idling around, play the tense, otherworldy eerie theme
             if (scrouge.AIState == ActionState.UnnagroedMovement)
             {
@@ -135,7 +139,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             return targetOfMyChunger;
         }
 
-        public bool BecomePassiveAfterSpawnAnim => AntiGravityCharge == 1;
+        public bool BecomePassiveAfterSpawnAnim => NPC.ai[2] == 1;
 
         public bool SpawnAnimation(bool inGround, bool onlyInsidePlatforms, ref float rotationAmount, ref float rotationFade, ref float velocityWiggle, ref float velocityWiggleFrequency)
         {
@@ -462,6 +466,15 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             }
         }
 
+        public void RecursivelyKeepSegmentsAlive(int segmentIndex)
+        {
+            if (ValidSegment(segmentIndex, NPC))
+            {
+                Main.npc[segmentIndex].life = NPC.life;
+                RecursivelyKeepSegmentsAlive((int)Main.npc[segmentIndex].ai[1]);
+            }
+        }
+
         public void RecursivelyDespawnSegments(int segmentIndex)
         {
             if (ValidSegment(segmentIndex, NPC))
@@ -515,7 +528,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
                 bool startTheAttack = NPC.Center.Y < target.Center.Y + 50 || Vector2.Dot(-Vector2.UnitY, NPC.velocity) > 0.7f;
 
-                if (!inGround && NPC.Center.Y < target.Center.Y + 600 && startTheAttack)
+                if (!inGround && NPC.Center.Y < target.Center.Y + 300 && startTheAttack)
                 {
                     AttackTimer = 0;
                     SubState = ActionState.CutsceneDeath_Peek;
@@ -753,7 +766,8 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 velocityWiggle = 0f;
                 NPC.velocity.Y += 0.04f;
                 NPC.velocity *= 0.9f;
-                float animationTime = 1 / (60f * 0.5f);
+                float pauseDuration = FightingScarabeus ? 0.6f : 0.5f;
+                float animationTime = 1 / (60f * pauseDuration);
                 AttackTimer += animationTime;
 
                 for (int i = 0; i < 4 + AttackTimer * 6f; i++)
@@ -779,11 +793,12 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 if (AttackTimer >= 1f)
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
-                        Projectile.NewProjectileDirect(NPC.GetSource_Death(), NPC.Center, Vector2.Zero, ModContent.ProjectileType<DesertScourgeFallingSkull>(), 50, 10, Main.myPlayer, (int)segmentDamage[0] + 1, ai2: MathHelper.WrapAngle(NPC.rotation + MathHelper.PiOver2));
+                        Projectile.NewProjectileDirect(NPC.GetSource_Death(), NPC.Center, Vector2.Zero, ModContent.ProjectileType<DesertScourgeFallingSkull>(), 50, 10, Main.myPlayer, FightingScarabeus ? -1 : (int)segmentDamage[0] + 1, ai2: MathHelper.WrapAngle(NPC.rotation + MathHelper.PiOver2));
 
                     //Quiet the base music
                     Main.musicFade[Music] = 0;
 
+                    NPC.realLife = -1;
                     NPC.life = 0;
                     SetDontTakeDamage(false);
                     NPC.checkDead();
@@ -861,6 +876,9 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                     }
                 }
             }
+
+            if (FightingScarabeus)
+                mandibleJerkiness = 0.41f;
         }
 
         public void SpawnElectricArcsAllAcross(float furthestArcStart = 0.6f)
@@ -891,6 +909,11 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
             Vector2 endSegmentDirection = SegmentRotation(endPositionIndex).ToRotationVector2().RotatedBy(endDirection * MathHelper.PiOver2);
             endPosition += endSegmentDirection.RotatedByRandom(MathHelper.PiOver2 * 0.8f) * Main.rand.NextFloat(10f, 30f);
+
+            Tile startTile = Framing.GetTileSafely(startPosition.ToTileCoordinates());
+            Tile endTile = Framing.GetTileSafely(endPosition.ToTileCoordinates());
+            if (startTile.HasUnactuatedTile && Main.tileSolid[startTile.TileType] && endTile.HasUnactuatedTile && Main.tileSolid[endTile.TileType])
+                return;
 
             Particle arc;
 
@@ -945,7 +968,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
 
                     effect.Parameters["texSize"].SetValue(tex.Size());
                     effect.Parameters["sourceFrame"].SetValue(new Vector4(frame.X, frame.Y, frame.Width, frame.Height));
-                    effect.Parameters["lightColor"].SetValue(segmentColor);
+                    effect.Parameters["lightColor"].SetValue(Color.White);
 
                     DrawSegment(spriteBatch, screenPos, segmentColor, i, tex, frame);
                 }
@@ -959,17 +982,26 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
                 GetSegmentTextureAndFrame(0, out Texture2D headTex, out Rectangle headFrame, "Skeleton/DScourgeSkeleton");
                 DrawHeadWithNoMandibles(spriteBatch, screenPos, drawColor, headTex, headFrame);
 
+                if (DuoFightDeathAnimCharOpacity > 0)
+                    DuoFightDrawCharredSkull(spriteBatch, screenPos, drawColor);
+
                 effect.Parameters["enabled"].SetValue(1f);
 
                 GetSegmentTextureAndFrame(0, out headTex, out headFrame, "Skeleton/DScourgeSkin");
                 effect.Parameters["texSize"].SetValue(headTex.Size());
                 effect.Parameters["sourceFrame"].SetValue(new Vector4(headFrame.X, headFrame.Y, headFrame.Width, headFrame.Height));
-                effect.Parameters["lightColor"].SetValue(drawColor);
+                effect.Parameters["lightColor"].SetValue(Color.White);
 
                 DrawHeadWithNoMandibles(spriteBatch, screenPos, drawColor, headTex, headFrame);
 
                 Main.spriteBatch.End();
                 Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
+
+                if (FightingScarabeus && scarabFightManager.ScourgeGrabbedScarab)
+                {
+                    Color scarabColor = Lighting.GetColor((NPC.Center + NPC.rotation.ToRotationVector2() * 80f).ToTileCoordinates());
+                    scarabFightManager.DrawScarabeus(spriteBatch, screenPos, scarabColor);
+                }
 
                 DrawMandiblesWithNoHead(spriteBatch, screenPos, drawColor, headTex, headFrame);
             }
@@ -978,6 +1010,15 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             {
                 GetSegmentTextureAndFrame(0, out Texture2D headTex, out Rectangle headFrame, "Skeleton/DScourgeSkeleton");
                 DrawHeadWithNoMandibles(spriteBatch, screenPos, drawColor, headTex, headFrame);
+                if (DuoFightDeathAnimCharOpacity > 0)
+                    DuoFightDrawCharredSkull(spriteBatch, screenPos, drawColor);
+
+                if (FightingScarabeus && scarabFightManager.ScourgeGrabbedScarab)
+                {
+                    Color scarabColor = Lighting.GetColor((NPC.Center + NPC.rotation.ToRotationVector2() * 80f).ToTileCoordinates());
+                    scarabFightManager.DrawScarabeus(spriteBatch, screenPos, scarabColor);
+                }
+
                 DrawMandiblesWithNoHead(spriteBatch, screenPos, drawColor, headTex, headFrame);
             }
 
@@ -1051,6 +1092,10 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             if (!SecondPhase || CreativePowerManager.Instance.GetPower<CreativePowers.FreezeWindDirectionAndStrength>().Enabled || CreativePowerManager.Instance.GetPower<CreativePowers.FreezeTime>().Enabled)
                 return;
 
+            //When fighting scarabeus, scarabeus itself will already do the job of creating a sandstorm so we dont do it twice
+            if (FightingScarabeus)
+                return;
+
             Sandstorm.Happening = true;
             Sandstorm.TimeLeft = 60;
             if (Sandstorm.TimeLeft < 2)
@@ -1087,7 +1132,7 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
             }
         }
 
-        public bool ShouldPlayIntroCard => SubState == ActionState.CutsceneFightStart_EatCreature && AttackTimer > 0.6f && !BecomePassiveAfterSpawnAnim;
+        public bool ShouldPlayIntroCard => SubState == ActionState.CutsceneFightStart_EatCreature && AttackTimer > 0.6f && !BecomePassiveAfterSpawnAnim && !FightingScarabeus;
 
         public MusicTrackInfo MusicUsedInfo => SoundHandler.UseCalamityMusic ?
             new MusicTrackInfo("Guardian Of The Former Seas", "DM DOKURO") : SoundHandler.UseVanillaMusic ?
@@ -1222,7 +1267,14 @@ namespace CalamityFables.Content.Boss.DesertWormBoss
         {
             float opacity = Projectile.timeLeft > 60 ? 1 : Projectile.timeLeft / 60f;
 
-            Texture2D tex = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "Gores/DScourgeGore_Head" + Damage.ToString()).Value;
+            Texture2D tex;
+
+            //Special burnt face when fighting scarab
+            if (Damage == -1)
+                tex = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "Gores/DScourgeGore_HeadBurnt").Value;
+            else
+                tex = ModContent.Request<Texture2D>(AssetDirectory.DesertScourge + "Gores/DScourgeGore_Head" + Damage.ToString()).Value;
+
             Vector2 origin = tex.Size() / 2f;
 
             lightColor = Lighting.GetColor(Projectile.Center.ToTileCoordinates());

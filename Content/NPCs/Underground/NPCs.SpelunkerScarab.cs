@@ -553,7 +553,7 @@ namespace CalamityFables.Content.NPCs.Underground
                 int aboveWallType = Framing.GetTileSafely(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY - 1).WallType;
                 if ((player.ZoneDesert || player.ZoneUndergroundDesert) && (spawnInfo.SpawnTileType == SpiritRZigguratTile1ID || spawnInfo.SpawnTileType == SpiritRZigguratTile2ID || spawnInfo.SpawnTileType == SpiritRZigguratTile3ID)
                     && aboveWallType != WallID.None && !Main.wallHouse[aboveWallType])
-                    return 0.18f;
+                    return 0.05f;
             }
 
             if (player.ZoneSnow || player.ZoneJungle)

@@ -1,4 +1,6 @@
-﻿using static CalamityFables.Core.FablesNPC;
+﻿using CalamityFables.Content.Boss.DesertWormBoss;
+using Steamworks;
+using static CalamityFables.Core.FablesNPC;
 
 namespace CalamityFables.Core
 {
@@ -13,6 +15,7 @@ namespace CalamityFables.Core
             On_NPC.ScaleStats_UseStrengthMultiplier += PreventStrenghtMult;
             On_Main.CacheNPCDraws += ResetDrawOrderCaches;
             FablesDrawLayers.DrawThingsBehindSolidTilesEvent += DrawNPCsAlwaysBehindTiles;
+            On_NPC.ScaleStats_UseStrengthMultiplier += ModifyJourneyStrengthScaling;
         }
 
         private void PreventStrenghtMult(On_NPC.orig_ScaleStats_UseStrengthMultiplier orig, NPC self, float strength)
@@ -124,6 +127,20 @@ namespace CalamityFables.Core
         {
             ModifyNPCLootEvent?.Invoke(npc, npcLoot);
         }
+
+        public delegate void ModifyJourneyStatScalingDelegate(NPC npc, ref float strength);
+        public static EventSet<ModifyJourneyStatScalingDelegate> ModifyJourneyStatScalingPerNPCEvent = new();
+        public static event ModifyJourneyStatScalingDelegate ModifyJourneyStatScalingEvent ;
+        private void ModifyJourneyStrengthScaling(On_NPC.orig_ScaleStats_UseStrengthMultiplier orig, NPC self, float strength)
+        {
+            if (ModifyJourneyStatScalingPerNPCEvent.TryGetInvocation(self.type, out var call))
+                call(self, ref strength);
+
+            ModifyJourneyStatScalingEvent?.Invoke(self, ref strength);
+            orig(self, strength);
+        }
+
+        public static void NoJourneyScaling(NPC npc, ref float strength) => strength = 1f;
 
         public delegate void OnHitByProjectileDelegate(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone);
         /// <inheritdoc cref="GlobalNPC.OnHitByProjectile(NPC, Projectile, NPC.HitInfo, int)"/>

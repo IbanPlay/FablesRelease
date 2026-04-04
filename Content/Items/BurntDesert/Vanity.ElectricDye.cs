@@ -82,19 +82,20 @@ namespace CalamityFables.Content.Items.BurntDesert
 
             UseSaturation(uniqueID);
             UseImage(AssetDirectory.NoiseTextures.RGB);
-            base.Apply(entity, drawData);
 
             //Use one of the 6 cooldown slots for the zapping electricity for the offset
             int zapping = ZapTime[uniqueID % 6] > 0 ? 1 : 0;
 
             //Gotta do that for the point sampling
             Shader.Parameters["rgbNoise"]?.SetValue(AssetDirectory.NoiseTextures.RGB.Value);
-            
+
             float electricity = Math.Abs((float)Math.Sin(Main.GlobalTimeWrappedHourly));
             Shader.Parameters["glowStrenght"]?.SetValue(electricity + zapping);
 
             float displaceDir = (float)Math.Sin(Main.GlobalTimeWrappedHourly);
             Shader.Parameters["displaceStrenght"]?.SetValue(Math.Abs(displaceDir) + zapping * 0.5f);
+
+            base.Apply(entity, drawData);
         }
     }
 }
